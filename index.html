@@ -1876,7 +1876,22 @@ setInterval(updateDate, 1000);
 /* PAGE NAVIGATION */
 
 function showPage(pageId, button) {
+        if (newJobPickSubmitting) {
+        alert("Please wait until New Job Pick is completed.");
+        return;
+    }
 
+    if (!newJobPickPage.hidden) {
+
+        hideNewJobPickPage();
+
+        if (hasAdminSession()) {
+            showAdminDashboard();
+        } else {
+            showAdminLogin();
+        }
+
+    }
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
