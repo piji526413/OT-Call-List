@@ -3035,7 +3035,101 @@ async function handleRemoveEmployee(employee) {
 
 /* END REMOVE EMPLOYEE PROCESSING */
 
+/* NEW JOB PICK NAVIGATION */
 
+const newJobPickButton =
+    document.getElementById("newJobPickButton");
+
+const newJobPickPage =
+    document.getElementById("newJobPickPage");
+
+const newJobPickForm =
+    document.getElementById("newJobPickForm");
+
+const newJobPickMessage =
+    document.getElementById("newJobPickMessage");
+
+const cancelNewJobPickButton =
+    document.getElementById("cancelNewJobPickButton");
+
+function hideNewJobPickPage() {
+
+    newJobPickPage.hidden = true;
+    newJobPickForm.reset();
+    newJobPickMessage.textContent = "";
+
+}
+
+newJobPickButton.disabled = false;
+cancelNewJobPickButton.disabled = false;
+
+newJobPickButton.addEventListener("click", async () => {
+
+    newJobPickButton.disabled = true;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+            hideNewJobPickPage();
+            showAdminLogin();
+            return;
+        }
+
+        newJobPickForm.reset();
+        newJobPickMessage.textContent = "";
+
+        adminDashboard.hidden = true;
+        newJobPickPage.hidden = false;
+
+    } catch (error) {
+
+        alert(
+            "Unable to verify administrator session. " +
+            "Please try again."
+        );
+
+    } finally {
+
+        newJobPickButton.disabled = false;
+
+    }
+
+});
+
+cancelNewJobPickButton.addEventListener("click", async () => {
+
+    cancelNewJobPickButton.disabled = true;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        hideNewJobPickPage();
+
+        if (valid) {
+            showAdminDashboard();
+        } else {
+            showAdminLogin();
+        }
+
+    } catch (error) {
+
+        alert(
+            "Unable to verify administrator session. " +
+            "Please try again."
+        );
+
+    } finally {
+
+        cancelNewJobPickButton.disabled = false;
+
+    }
+
+});
+
+/* END NEW JOB PICK NAVIGATION */
 /* ADMINISTRATOR LOGOUT */
 adminLogoutButton.addEventListener("click", async () => {
     adminLogoutButton.disabled = true;
