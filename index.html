@@ -3215,10 +3215,11 @@ newJobPickForm.addEventListener("submit", async (event) => {
 
     const department = newJobPickDepartment.value;
 
-    if (!confirmNewJobPick(department)) {
-        newJobPickPin.value = "";
-        return;
-    }
+    iif (!confirmNewJobPick(department)) {
+    newJobPickPin.value = "";
+    updateNewJobPickButton();
+    return;
+}
 
     const pin = newJobPickPin.value;
     const token = getAdminToken();
@@ -3313,6 +3314,37 @@ newJobPickForm.addEventListener("submit", async (event) => {
 });
 
 /* END NEW JOB PICK FORM SUBMISSION */
+/* NEW JOB PICK BUTTON CONTROLS */
+
+function updateNewJobPickButton() {
+
+    submitNewJobPickButton.disabled =
+        newJobPickSubmitting ||
+        newJobPickPage.hidden ||
+        !hasAdminSession() ||
+        !isNewJobPickFormValid();
+
+}
+
+newJobPickDepartment.addEventListener(
+    "change",
+    updateNewJobPickButton
+);
+
+newJobPickPin.addEventListener(
+    "input",
+    updateNewJobPickButton
+);
+
+newJobPickForm.addEventListener("reset", () => {
+
+    queueMicrotask(updateNewJobPickButton);
+
+});
+
+updateNewJobPickButton();
+
+/* END NEW JOB PICK BUTTON CONTROLS */
 /* ADMINISTRATOR LOGOUT */
 adminLogoutButton.addEventListener("click", async () => {
     adminLogoutButton.disabled = true;
