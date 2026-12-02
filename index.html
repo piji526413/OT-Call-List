@@ -3215,7 +3215,7 @@ newJobPickForm.addEventListener("submit", async (event) => {
 
     const department = newJobPickDepartment.value;
 
-    iif (!confirmNewJobPick(department)) {
+   if (!confirmNewJobPick(department)) {
     newJobPickPin.value = "";
     updateNewJobPickButton();
     return;
