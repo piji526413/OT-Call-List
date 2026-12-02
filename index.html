@@ -3189,6 +3189,130 @@ function confirmNewJobPick(department) {
 }
 
 /* END NEW JOB PICK CONFIRMATION */
+/* NEW JOB PICK FORM SUBMISSION */
+
+newJobPickForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (newJobPickSubmitting ||
+        newJobPickPage.hidden ||
+        submitNewJobPickButton.disabled) {
+        return;
+    }
+
+    newJobPickMessage.textContent = "";
+
+    if (!isNewJobPickFormValid()) {
+
+        newJobPickMessage.style.color = "#c62828";
+
+        newJobPickMessage.textContent =
+            "Please select a department and enter a four-digit PIN.";
+
+        return;
+    }
+
+    const department = newJobPickDepartment.value;
+
+    if (!confirmNewJobPick(department)) {
+        newJobPickPin.value = "";
+        return;
+    }
+
+    const pin = newJobPickPin.value;
+    const token = getAdminToken();
+
+    newJobPickPin.value = "";
+    newJobPickSubmitting = true;
+
+    submitNewJobPickButton.disabled = true;
+    cancelNewJobPickButton.disabled = true;
+    newJobPickDepartment.disabled = true;
+    newJobPickPin.disabled = true;
+
+    submitNewJobPickButton.textContent = "RESETTING...";
+
+    let resetCompleted = false;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+            showAdminLogin();
+            return;
+        }
+
+        if (getAdminToken() !== token ||
+            newJobPickPage.hidden) {
+            return;
+        }
+
+        const result = await newJobPick(department, pin);
+
+        resetCompleted = true;
+
+        await initializeEmployeeDisplay();
+
+        newJobPickForm.reset();
+
+        if (!newJobPickPage.hidden &&
+            getAdminToken() === token) {
+
+            newJobPickMessage.style.color = "#2e7d32";
+
+            newJobPickMessage.textContent =
+                "New Job Pick completed successfully. " +
+                result.employees_reset +
+                " employees reset. " +
+                result.adjustments_deleted +
+                " adjustment records deleted.";
+
+        }
+
+    } catch (error) {
+
+        if (resetCompleted) {
+
+            alert(
+                "New Job Pick completed successfully. " +
+                "Please refresh the webpage to update the lists."
+            );
+
+        } else if (!hasAdminSession()) {
+
+            showAdminLogin();
+
+        } else if (!newJobPickPage.hidden &&
+                   getAdminToken() === token) {
+
+            newJobPickMessage.style.color = "#c62828";
+
+            newJobPickMessage.textContent =
+                error.message +
+                " Verify current OT hours before retrying.";
+
+        }
+
+    } finally {
+
+        newJobPickSubmitting = false;
+
+        cancelNewJobPickButton.disabled = false;
+        newJobPickDepartment.disabled = false;
+        newJobPickPin.disabled = false;
+
+        submitNewJobPickButton.disabled = true;
+
+        submitNewJobPickButton.textContent =
+            "RESET OT HOURS";
+
+    }
+
+});
+
+/* END NEW JOB PICK FORM SUBMISSION */
 /* ADMINISTRATOR LOGOUT */
 adminLogoutButton.addEventListener("click", async () => {
     adminLogoutButton.disabled = true;
