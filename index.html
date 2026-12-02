@@ -1740,6 +1740,96 @@ footer {
 <!-- END EDIT EMPLOYEE PAGE -->
 
 <!-- END ADD EMPLOYEE PAGE -->
+<!-- NEW JOB PICK PAGE -->
+
+<div id="newJobPickPage"
+     class="employee-form-page"
+     hidden>
+
+    <h2 class="employee-form-heading">
+        NEW JOB PICK
+    </h2>
+
+    <form id="newJobPickForm"
+          class="employee-form">
+
+        <div class="employee-form-field">
+
+            <label for="newJobPickDepartment">
+                Select Department
+            </label>
+
+            <select id="newJobPickDepartment"
+                    required>
+
+                <option value="">
+                    Select a department
+                </option>
+
+                <option value="CI">
+                    Car Inspectors
+                </option>
+
+                <option value="Painter">
+                    Painters
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="preview-notice">
+            WARNING: This operation resets all
+            accumulated OT hours to zero and clears
+            adjustment history for the selected
+            department only.
+        </div>
+
+        <div class="employee-form-field">
+
+            <label for="newJobPickPin">
+                Administrator PIN
+            </label>
+
+            <input type="password"
+                   id="newJobPickPin"
+                   inputmode="numeric"
+                   pattern="[0-9]{4}"
+                   minlength="4"
+                   maxlength="4"
+                   placeholder="Enter 4-digit PIN"
+                   autocomplete="off"
+                   required>
+
+        </div>
+
+        <div id="newJobPickMessage"
+             role="status">
+        </div>
+
+        <div class="employee-form-buttons">
+
+            <button type="submit"
+                    id="submitNewJobPickButton"
+                    class="manage-remove-button"
+                    disabled>
+                RESET OT HOURS
+            </button>
+
+            <button type="button"
+                    id="cancelNewJobPickButton"
+                    class="employee-form-cancel-button"
+                    disabled>
+                CANCEL
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- END NEW JOB PICK PAGE -->
 </section>
 
 
