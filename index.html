@@ -3132,6 +3132,31 @@ cancelNewJobPickButton.addEventListener("click", async () => {
 });
 
 /* END NEW JOB PICK NAVIGATION */
+/* NEW JOB PICK FORM VALIDATION */
+
+const newJobPickDepartment =
+    document.getElementById("newJobPickDepartment");
+
+const newJobPickPin =
+    document.getElementById("newJobPickPin");
+
+const submitNewJobPickButton =
+    document.getElementById("submitNewJobPickButton");
+
+let newJobPickSubmitting = false;
+
+function isNewJobPickFormValid() {
+
+    return (
+        ["CI", "Painter"].includes(
+            newJobPickDepartment.value
+        ) &&
+        /^[0-9]{4}$/.test(newJobPickPin.value)
+    );
+
+}
+
+/* END NEW JOB PICK FORM VALIDATION */
 /* ADMINISTRATOR LOGOUT */
 adminLogoutButton.addEventListener("click", async () => {
     adminLogoutButton.disabled = true;
