@@ -3157,6 +3157,38 @@ function isNewJobPickFormValid() {
 }
 
 /* END NEW JOB PICK FORM VALIDATION */
+/* NEW JOB PICK CONFIRMATION */
+
+function confirmNewJobPick(department) {
+
+    const departmentNames = {
+        CI: "Car Inspectors",
+        Painter: "Painters"
+    };
+
+    if (!["CI", "Painter"].includes(department)) {
+        return false;
+    }
+
+    return confirm(
+        "Are you sure you want to start a New Job Pick for " +
+        departmentNames[department] + "?\n\n" +
+
+        "All accumulated OT hours for this department " +
+        "will be reset to zero.\n\n" +
+
+        "Adjustment history for this department " +
+        "will be permanently deleted.\n\n" +
+
+        "Other departments and previous OT History " +
+        "records will not be affected.\n\n" +
+
+        "This operation cannot be undone."
+    );
+
+}
+
+/* END NEW JOB PICK CONFIRMATION */
 /* ADMINISTRATOR LOGOUT */
 adminLogoutButton.addEventListener("click", async () => {
     adminLogoutButton.disabled = true;
