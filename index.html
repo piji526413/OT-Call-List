@@ -1911,7 +1911,54 @@ footer {
     </form>
 
     <!-- ADJUSTMENT HISTORY SECTION -->
+<section id="adjustmentHistorySection"
+         class="adjustment-history-section">
 
+    <h3>Adjustment History</h3>
+
+    <div class="adjustment-history-table-wrapper">
+        <table id="adjustmentHistoryTable"
+               class="adjustment-history-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Adjustment</th>
+                </tr>
+            </thead>
+
+            <tbody id="adjustmentHistoryBody">
+                <tr>
+                    <td colspan="4">
+                        No adjustment records loaded.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="adjustment-history-pagination">
+
+        <button type="button"
+                id="adjustmentHistoryPrevious"
+                disabled>
+            Previous
+        </button>
+
+        <span id="adjustmentHistoryPageInfo">
+            Page 1
+        </span>
+
+        <button type="button"
+                id="adjustmentHistoryNext"
+                disabled>
+            Next
+        </button>
+
+    </div>
+
+</section>
     <!-- END ADJUSTMENT HISTORY SECTION -->
 
 </div>
