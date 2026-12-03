@@ -1844,7 +1844,49 @@ footer {
           class="employee-form">
 
         <!-- ADJUST OT HOURS FORM FIELDS -->
+<div class="employee-form-field">
+    <label for="adjustOtEmployee">
+        Select Employee
+    </label>
 
+    <select id="adjustOtEmployee" required>
+        <option value="">Select an employee</option>
+    </select>
+</div>
+
+<div class="employee-form-field">
+    <label for="adjustOtCurrentHours">
+        Current OT Hours
+    </label>
+
+    <input type="text"
+           id="adjustOtCurrentHours"
+           value="—"
+           readonly>
+</div>
+
+<div class="employee-form-field">
+    <label for="adjustOtAmount">
+        Adjustment Hours (+ / −)
+    </label>
+
+    <input type="number"
+           id="adjustOtAmount"
+           step="1"
+           placeholder="Example: 8 or -8"
+           required>
+</div>
+
+<div class="employee-form-field">
+    <label for="adjustOtNewHours">
+        New OT Hours
+    </label>
+
+    <input type="text"
+           id="adjustOtNewHours"
+           value="—"
+           readonly>
+</div>
         <!-- END ADJUST OT HOURS FORM FIELDS -->
 
     </form>
