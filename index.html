@@ -1428,7 +1428,7 @@ footer {
         <button type="button"
                 id="adjustOTHoursButton"
                 class="admin-menu-button"
-                disabled>
+                >
 
             <svg class="admin-menu-icon"
                  viewBox="0 0 24 24"
@@ -2114,6 +2114,17 @@ function showPage(pageId, button) {
         }
 
     }
+    if (!adjustOtHoursPage.hidden) {
+
+    hideAdjustOtHoursPage();
+
+    if (hasAdminSession()) {
+        showAdminDashboard();
+    } else {
+        showAdminLogin();
+    }
+
+}
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -3332,6 +3343,80 @@ const cancelAdjustOtHoursButton =
 const adjustOtHoursButton =
     document.getElementById("adjustOtHoursButton");
 // END ADJUST OT HOURS ELEMENTS
+// ADJUST OT HOURS PAGE FUNCTIONS
+
+function hideAdjustOtHoursPage() {
+
+    adjustOtHoursPage.hidden = true;
+
+    adjustOtHoursForm.reset();
+
+    adjustOtCurrentHours.value = "—";
+
+    adjustOtNewHours.value = "—";
+
+    adjustOtHoursMessage.textContent = "";
+
+    submitAdjustOtHoursButton.disabled = true;
+
+}
+function showAdjustOtHoursPage() {
+
+    hideAdjustOtHoursPage();
+
+    adminDashboard.hidden = true;
+
+    adjustOtHoursPage.hidden = false;
+
+    cancelAdjustOtHoursButton.disabled = false;
+
+}
+// END ADJUST OT HOURS PAGE FUNCTIONS
+// ADJUST OT HOURS NAVIGATION
+
+adjustOtHoursButton.addEventListener("click", async () => {
+
+    adjustOtHoursButton.disabled = true;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+
+            hideAdjustOtHoursPage();
+
+            showAdminLogin();
+
+            return;
+
+        }
+
+        showAdjustOtHoursPage();
+
+    } catch (error) {
+
+        console.error("Adjust OT Hours navigation error:", error);
+
+        hideAdjustOtHoursPage();
+
+        showAdminLogin();
+
+    } finally {
+
+        adjustOtHoursButton.disabled = false;
+
+    }
+
+});
+cancelAdjustOtHoursButton.addEventListener("click", () => {
+
+    hideAdjustOtHoursPage();
+
+    adminDashboard.hidden = false;
+
+});
+// END ADJUST OT HOURS NAVIGATION
 function hideNewJobPickPage() {
 
     newJobPickPage.hidden = true;
@@ -3629,6 +3714,7 @@ adminLogoutButton.addEventListener("click", async () => {
 
     try {
         await adminLogout();
+        hideAdjustOtHoursPage();
         showAdminLogin();
         adminPinInput.focus();
 
