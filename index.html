@@ -3344,7 +3344,43 @@ const adjustOtHoursButton =
     document.getElementById("adjustOTHoursButton");
 // END ADJUST OT HOURS ELEMENTS
 // ADJUST OT HOURS PAGE FUNCTIONS
+async function populateAdjustOtEmployees() {
 
+    const grouped = await loadEmployees();
+
+    adjustOtEmployee.replaceChildren(
+        new Option("Select an employee", "")
+    );
+
+    const groups = [
+        ["Car Inspectors", grouped.ci],
+        ["Painters", grouped.painters]
+    ];
+
+    groups.forEach(([label, list]) => {
+
+        const group = document.createElement("optgroup");
+
+        group.label = label;
+
+        list.forEach(employee => {
+
+            const option = new Option(
+                employee.name,
+                String(employee.id)
+            );
+
+            option.dataset.hours = employee.hours;
+
+            group.appendChild(option);
+
+        });
+
+        adjustOtEmployee.appendChild(group);
+
+    });
+
+}
 function hideAdjustOtHoursPage() {
 
     adjustOtHoursPage.hidden = true;
@@ -3371,6 +3407,71 @@ function showAdjustOtHoursPage() {
     cancelAdjustOtHoursButton.disabled = false;
 
 }
+adjustOtEmployee.addEventListener("change", () => {
+
+    const option = adjustOtEmployee.selectedOptions[0];
+
+    adjustOtAmount.value = "";
+
+    adjustOtNewHours.value = "—";
+
+    adjustOtHoursMessage.textContent = "";
+
+    submitAdjustOtHoursButton.disabled = true;
+
+    if (!option || !option.value) {
+
+        adjustOtCurrentHours.value = "—";
+
+        return;
+
+    }
+
+    adjustOtCurrentHours.value = option.dataset.hours;
+
+});
+adjustOtAmount.addEventListener("input", () => {
+
+    const option = adjustOtEmployee.selectedOptions[0];
+
+    adjustOtNewHours.value = "—";
+
+    adjustOtHoursMessage.textContent = "";
+
+    submitAdjustOtHoursButton.disabled = true;
+
+    if (!option || !option.value) {
+        return;
+    }
+
+    if (adjustOtAmount.value.trim() === "") {
+        return;
+    }
+
+    const currentHours = Number(option.dataset.hours);
+
+    const adjustment = Number(adjustOtAmount.value);
+
+    if (!Number.isFinite(currentHours) ||
+        !Number.isSafeInteger(adjustment) ||
+        adjustment === 0) {
+        return;
+    }
+
+    const newHours = currentHours + adjustment;
+
+    if (newHours < 0) {
+
+        adjustOtHoursMessage.textContent =
+            "New OT hours cannot be negative.";
+
+        return;
+
+    }
+
+    adjustOtNewHours.value = newHours;
+
+});
 // END ADJUST OT HOURS PAGE FUNCTIONS
 // ADJUST OT HOURS NAVIGATION
 
@@ -3392,7 +3493,8 @@ adjustOtHoursButton.addEventListener("click", async () => {
 
         }
 
-        showAdjustOtHoursPage();
+       await populateAdjustOtEmployees();
+       showAdjustOtHoursPage();
 
     } catch (error) {
 
