@@ -3472,6 +3472,161 @@ adjustOtAmount.addEventListener("input", () => {
     adjustOtNewHours.value = newHours;
     submitAdjustOtHoursButton.disabled = false;
 });
+/* ADJUST OT HOURS FORM SUBMISSION */
+
+let adjustOtHoursSubmitting = false;
+
+adjustOtHoursForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (
+        adjustOtHoursSubmitting ||
+        adjustOtHoursPage.hidden ||
+        submitAdjustOtHoursButton.disabled
+    ) {
+        return;
+    }
+
+    const option = adjustOtEmployee.selectedOptions[0];
+
+    if (!option || !option.value) {
+        return;
+    }
+
+    const employeeId = Number(option.value);
+    const employeeName = option.textContent;
+    const currentHours = Number(option.dataset.hours);
+    const adjustment = Number(adjustOtAmount.value);
+    const newHours = currentHours + adjustment;
+
+    if (
+        !Number.isSafeInteger(employeeId) ||
+        employeeId <= 0 ||
+        !Number.isSafeInteger(currentHours) ||
+        !Number.isSafeInteger(adjustment) ||
+        adjustment === 0 ||
+        !Number.isSafeInteger(newHours) ||
+        newHours < 0
+    ) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Confirm OT Hours Adjustment\n\n" +
+        "Employee: " + employeeName + "\n" +
+        "Current OT Hours: " + currentHours + "\n" +
+        "Adjustment: " +
+        (adjustment > 0 ? "+" : "") +
+        adjustment + "\n" +
+        "New OT Hours: " + newHours + "\n\n" +
+        "Do you want to continue?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const token = getAdminToken();
+
+    adjustOtHoursSubmitting = true;
+
+    submitAdjustOtHoursButton.disabled = true;
+    cancelAdjustOtHoursButton.disabled = true;
+    adjustOtEmployee.disabled = true;
+    adjustOtAmount.disabled = true;
+
+    submitAdjustOtHoursButton.textContent = "ADJUSTING...";
+
+    adjustOtHoursMessage.textContent = "";
+
+    let adjustmentCompleted = false;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+            hideAdjustOtHoursPage();
+            showAdminLogin();
+            return;
+        }
+
+        if (
+            getAdminToken() !== token ||
+            adjustOtHoursPage.hidden
+        ) {
+            return;
+        }
+
+        await adjustOtHours(employeeId, adjustment);
+
+        adjustmentCompleted = true;
+
+        await initializeEmployeeDisplay();
+        await populateAdjustOtEmployees();
+
+        adjustOtHoursForm.reset();
+
+        adjustOtCurrentHours.value = "—";
+        adjustOtNewHours.value = "—";
+
+        if (
+            !adjustOtHoursPage.hidden &&
+            getAdminToken() === token
+        ) {
+
+            adjustOtHoursMessage.style.color = "#2e7d32";
+
+            adjustOtHoursMessage.textContent =
+                "OT hours adjusted successfully.";
+
+        }
+
+    } catch (error) {
+
+        if (adjustmentCompleted) {
+
+            alert(
+                "OT hours adjusted successfully. " +
+                "Please refresh the webpage to update the lists."
+            );
+
+        } else if (!hasAdminSession()) {
+
+            hideAdjustOtHoursPage();
+            showAdminLogin();
+
+        } else if (
+            !adjustOtHoursPage.hidden &&
+            getAdminToken() === token
+        ) {
+
+            adjustOtHoursMessage.style.color = "#c62828";
+
+            adjustOtHoursMessage.textContent =
+                error.message +
+                " Verify current OT hours before retrying.";
+
+        }
+
+    } finally {
+
+        adjustOtHoursSubmitting = false;
+
+        cancelAdjustOtHoursButton.disabled = false;
+        adjustOtEmployee.disabled = false;
+        adjustOtAmount.disabled = false;
+
+        submitAdjustOtHoursButton.disabled = true;
+
+        submitAdjustOtHoursButton.textContent = "ADJUST HOURS";
+
+    }
+
+});
+
+/* END ADJUST OT HOURS FORM SUBMISSION */
 // END ADJUST OT HOURS PAGE FUNCTIONS
 // ADJUST OT HOURS NAVIGATION
 
