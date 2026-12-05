@@ -2201,7 +2201,35 @@ footer {
 <script src="./ot-hours-adjust.js"></script>
 <script src="./admin-change-pin.js"></script>
 <script>
-/* LIVE EMPLOYEE DATA */
+ // CHANGE ADMIN PIN ELEMENTS
+
+const changeAdminPinButton =
+    document.getElementById("changeAdminPinButton");
+
+const changeAdminPinPage =
+    document.getElementById("changeAdminPinPage");
+
+const changeAdminPinForm =
+    document.getElementById("changeAdminPinForm");
+
+const changeAdminCurrentPin =
+    document.getElementById("changeAdminCurrentPin");
+
+const changeAdminNewPin =
+    document.getElementById("changeAdminNewPin");
+
+const changeAdminConfirmPin =
+    document.getElementById("changeAdminConfirmPin");
+
+const changeAdminPinMessage =
+    document.getElementById("changeAdminPinMessage");
+
+const submitChangeAdminPinButton =
+    document.getElementById("submitChangeAdminPinButton");
+
+const cancelChangeAdminPinButton =
+    document.getElementById("cancelChangeAdminPinButton");
+ /* LIVE EMPLOYEE DATA */
 
 let employees = {
     ci: [],
@@ -2450,11 +2478,12 @@ function showAdminDashboard() {
     hideAddEmployeePage();
     hideEditEmployeePage();
     hideNewJobPickPage();
-
+    hideChangeAdminPinPage();
     adminLoginContainer.hidden = true;
     adminDashboard.hidden = false;
     adminLoginMessage.textContent = "";
     adminLogoutButton.disabled = false;
+    changeAdminPinButton.disabled = false;
 }
 
 function showAdminLogin() {
@@ -2462,12 +2491,13 @@ function showAdminLogin() {
     hideAddEmployeePage();
     hideEditEmployeePage();
     hideNewJobPickPage();
-
+    hideChangeAdminPinPage();
     adminDashboard.hidden = true;
     adminLoginContainer.hidden = false;
     adminPinInput.value = "";
     adminLoginMessage.textContent = "";
     adminLogoutButton.disabled = true;
+    changeAdminPinButton.disabled = true;
 }
 
 adminLoginButton.disabled = false;
@@ -3435,7 +3465,10 @@ const newJobPickMessage =
 
 const cancelNewJobPickButton =
     document.getElementById("cancelNewJobPickButton");
-// ADJUST OT HOURS ELEMENTS
+
+
+
+ // ADJUST OT HOURS ELEMENTS
 
 const adjustOtHoursPage =
     document.getElementById("adjustOtHoursPage");
@@ -4112,6 +4145,21 @@ cancelNewJobPickButton.addEventListener("click", async () => {
 });
 
 /* END NEW JOB PICK NAVIGATION */
+/* CHANGE ADMIN PIN NAVIGATION */
+
+function hideChangeAdminPinPage() {
+
+    changeAdminPinPage.hidden = true;
+    changeAdminPinForm.reset();
+    changeAdminCurrentPin.value = "";
+    changeAdminNewPin.value = "";
+    changeAdminConfirmPin.value = "";
+    changeAdminPinMessage.textContent = "";
+    submitChangeAdminPinButton.disabled = true;
+
+}
+
+/* END CHANGE ADMIN PIN NAVIGATION */
 /* NEW JOB PICK FORM VALIDATION */
 
 const newJobPickDepartment =
