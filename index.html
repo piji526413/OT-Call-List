@@ -1862,8 +1862,106 @@ footer {
 <!-- END EDIT EMPLOYEE PAGE -->
 
 <!-- END ADD EMPLOYEE PAGE -->
-<!-- NEW JOB PICK PAGE -->
 
+<!-- CHANGE ADMIN PIN PAGE -->
+
+<div id="changeAdminPinPage"
+     class="employee-form-page"
+     hidden>
+
+    <h2 class="employee-form-heading">
+        CHANGE ADMIN PIN
+    </h2>
+
+    <form id="changeAdminPinForm"
+          class="employee-form">
+
+        <div class="employee-form-field">
+
+            <label for="changeAdminCurrentPin">
+                Current PIN
+            </label>
+
+            <input type="password"
+                   id="changeAdminCurrentPin"
+                   inputmode="numeric"
+                   pattern="[0-9]{4}"
+                   minlength="4"
+                   maxlength="4"
+                   placeholder="Enter current PIN"
+                   autocomplete="off"
+                   required>
+
+        </div>
+
+        <div class="employee-form-field">
+
+            <label for="changeAdminNewPin">
+                New PIN
+            </label>
+
+            <input type="password"
+                   id="changeAdminNewPin"
+                   inputmode="numeric"
+                   pattern="[0-9]{4}"
+                   minlength="4"
+                   maxlength="4"
+                   placeholder="Enter new 4-digit PIN"
+                   autocomplete="new-password"
+                   required>
+
+        </div>
+
+        <div class="employee-form-field">
+
+            <label for="changeAdminConfirmPin">
+                Confirm New PIN
+            </label>
+
+            <input type="password"
+                   id="changeAdminConfirmPin"
+                   inputmode="numeric"
+                   pattern="[0-9]{4}"
+                   minlength="4"
+                   maxlength="4"
+                   placeholder="Confirm new PIN"
+                   autocomplete="new-password"
+                   required>
+
+        </div>
+
+        <div class="preview-notice">
+            Changing the administrator PIN will
+            log out all administrator sessions.
+            You must log in again using the new PIN.
+        </div>
+
+        <div id="changeAdminPinMessage"
+             role="status">
+        </div>
+
+        <div class="employee-form-buttons">
+
+            <button type="submit"
+                    id="submitChangeAdminPinButton"
+                    class="manage-remove-button"
+                    disabled>
+                CHANGE PIN
+            </button>
+
+            <button type="button"
+                    id="cancelChangeAdminPinButton"
+                    class="employee-form-cancel-button"
+                    disabled>
+                CANCEL
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+<!-- NEW JOB PICK PAGE -->
 <div id="newJobPickPage"
      class="employee-form-page"
      hidden>
