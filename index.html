@@ -4158,8 +4158,220 @@ function hideChangeAdminPinPage() {
     submitChangeAdminPinButton.disabled = true;
 
 }
+changeAdminPinButton.addEventListener("click", async () => {
 
+    changeAdminPinButton.disabled = true;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+            showAdminLogin();
+            return;
+        }
+
+        if (adminDashboard.hidden) {
+            return;
+        }
+
+        hideChangeAdminPinPage();
+
+        cancelChangeAdminPinButton.disabled = false;
+
+        adminDashboard.hidden = true;
+        changeAdminPinPage.hidden = false;
+
+        changeAdminCurrentPin.focus();
+
+    } catch (error) {
+
+        alert(
+            "Unable to verify administrator session. " +
+            "Please try again."
+        );
+
+    } finally {
+
+        changeAdminPinButton.disabled =
+            adminDashboard.hidden;
+
+    }
+
+});
+cancelChangeAdminPinButton.addEventListener("click", async () => {
+
+    cancelChangeAdminPinButton.disabled = true;
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        hideChangeAdminPinPage();
+
+        if (valid) {
+            showAdminDashboard();
+        } else {
+            showAdminLogin();
+        }
+
+    } catch (error) {
+
+        alert(
+            "Unable to verify administrator session. " +
+            "Please try again."
+        );
+
+    } finally {
+
+        cancelChangeAdminPinButton.disabled = false;
+
+    }
+
+});
 /* END CHANGE ADMIN PIN NAVIGATION */
+/* CHANGE ADMIN PIN FORM VALIDATION */
+
+function isChangeAdminPinFormValid() {
+
+    const currentPin = changeAdminCurrentPin.value;
+    const newPin = changeAdminNewPin.value;
+    const confirmPin = changeAdminConfirmPin.value;
+
+    return (
+        /^\d{4}$/.test(currentPin) &&
+        /^\d{4}$/.test(newPin) &&
+        /^\d{4}$/.test(confirmPin) &&
+        newPin !== currentPin &&
+        newPin === confirmPin
+    );
+
+}
+
+/* END CHANGE ADMIN PIN FORM VALIDATION */
+/* CHANGE ADMIN PIN BUTTON CONTROLS */
+
+let changeAdminPinSubmitting = false;
+
+function updateChangeAdminPinButton() {
+
+    submitChangeAdminPinButton.disabled =
+        changeAdminPinSubmitting ||
+        changeAdminPinPage.hidden ||
+        cancelChangeAdminPinButton.disabled ||
+        !isChangeAdminPinFormValid();
+
+}
+
+changeAdminCurrentPin.addEventListener(
+    "input",
+    updateChangeAdminPinButton
+);
+
+changeAdminNewPin.addEventListener(
+    "input",
+    updateChangeAdminPinButton
+);
+
+changeAdminConfirmPin.addEventListener(
+    "input",
+    updateChangeAdminPinButton
+);
+
+updateChangeAdminPinButton();
+
+/* END CHANGE ADMIN PIN BUTTON CONTROLS */
+/* CHANGE ADMIN PIN FORM SUBMISSION */
+
+changeAdminPinForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (
+        changeAdminPinSubmitting ||
+        changeAdminPinPage.hidden ||
+        !isChangeAdminPinFormValid()
+    ) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to change the administrator PIN? " +
+        "All administrator sessions will be signed out."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    changeAdminPinSubmitting = true;
+    cancelChangeAdminPinButton.disabled = true;
+
+    updateChangeAdminPinButton();
+
+    changeAdminPinMessage.textContent = "";
+
+    try {
+
+        const valid = await validateAdminSession();
+
+        if (!valid) {
+            clearAdminSession();
+            showAdminLogin();
+            return;
+        }
+
+        await changeAdminPin(
+            changeAdminCurrentPin.value,
+            changeAdminNewPin.value,
+            changeAdminConfirmPin.value
+        );
+
+        clearAdminSession();
+
+        hideChangeAdminPinPage();
+
+        showAdminLogin();
+
+        adminLoginMessage.style.color = "#2e7d32";
+
+        adminLoginMessage.textContent =
+            "Administrator PIN changed successfully. " +
+            "Please log in with your new PIN.";
+
+    } catch (error) {
+
+        if (!hasAdminSession()) {
+
+            showAdminLogin();
+
+            adminLoginMessage.style.color = "#c62828";
+
+            adminLoginMessage.textContent = error.message;
+
+        } else {
+
+            changeAdminPinMessage.style.color = "#c62828";
+
+            changeAdminPinMessage.textContent = error.message;
+
+        }
+
+    } finally {
+
+        changeAdminPinForm.reset();
+
+        changeAdminPinSubmitting = false;
+
+        cancelChangeAdminPinButton.disabled = false;
+
+        updateChangeAdminPinButton();
+
+    }
+
+});
+
+/* END CHANGE ADMIN PIN FORM SUBMISSION */
 /* NEW JOB PICK FORM VALIDATION */
 
 const newJobPickDepartment =
