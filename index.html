@@ -3395,6 +3395,20 @@ function hideAdjustOtHoursPage() {
 
     submitAdjustOtHoursButton.disabled = true;
 
+    adjustmentHistoryRequestId++;
+    adjustmentHistoryLoading = false;
+    adjustmentHistoryCurrentPage = 1;
+
+    adjustmentHistoryPageInfo.textContent = "Page 1";
+
+    adjustmentHistoryPrevious.disabled = true;
+
+    adjustmentHistoryNext.disabled = true;
+
+    renderAdjustmentHistoryMessage(
+        "No adjustment records loaded."
+    );
+
 }
 function showAdjustOtHoursPage() {
 
@@ -3472,6 +3486,212 @@ adjustOtAmount.addEventListener("input", () => {
     adjustOtNewHours.value = newHours;
     submitAdjustOtHoursButton.disabled = false;
 });
+/* ADJUSTMENT HISTORY FUNCTIONS */
+
+let adjustmentHistoryCurrentPage = 1;
+let adjustmentHistoryLoading = false;
+let adjustmentHistoryRequestId = 0;
+
+function renderAdjustmentHistoryMessage(message) {
+
+    adjustmentHistoryBody.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 4;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    adjustmentHistoryBody.appendChild(row);
+
+}
+
+async function loadAdjustmentHistory(page = 1) {
+
+    if (
+        adjustmentHistoryLoading ||
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        page > 100000 ||
+        adjustOtHoursPage.hidden
+    ) {
+        return;
+    }
+
+    const token = getAdminToken();
+    const requestId = ++adjustmentHistoryRequestId;
+
+    adjustmentHistoryLoading = true;
+
+    adjustmentHistoryPrevious.disabled = true;
+    adjustmentHistoryNext.disabled = true;
+
+    renderAdjustmentHistoryMessage(
+        "Loading adjustment history..."
+    );
+
+    try {
+
+       const result = await getAdjustmentHistory(page);
+
+    if (
+       requestId !== adjustmentHistoryRequestId ||
+       adjustOtHoursPage.hidden ||
+       getAdminToken() !== token
+       ) {
+      return;
+       }
+
+        const records = result.records;
+
+        if (!Array.isArray(records)) {
+            throw new Error("Invalid history response.");
+        }
+
+        adjustmentHistoryCurrentPage = page;
+
+        adjustmentHistoryBody.replaceChildren();
+
+        if (records.length === 0) {
+
+            renderAdjustmentHistoryMessage(
+                "No adjustment records found."
+            );
+
+        } else {
+
+            records.forEach(record => {
+
+                const row = document.createElement("tr");
+
+                const date = new Date(record.adjusted_at);
+
+                const formattedDate =
+                    new Intl.DateTimeFormat("en-US", {
+                        timeZone: "America/New_York",
+                        month: "2-digit",
+                        day: "2-digit",
+                        year: "numeric"
+                    }).format(date);
+
+                const departmentNames = {
+                    CI: "Car Inspectors",
+                    Painter: "Painters"
+                };
+
+                const adjustment =
+                    Number(record.adjustment_hours);
+
+                const values = [
+                    formattedDate,
+                    record.employee_name,
+                    departmentNames[record.department] ||
+                        record.department,
+                    (adjustment > 0 ? "+" : "") +
+                        adjustment
+                ];
+
+                values.forEach((value, index) => {
+
+                    const cell =
+                        document.createElement("td");
+
+                    cell.textContent = value;
+
+                    if (index === 3) {
+
+                        cell.style.fontWeight = "600";
+
+                        cell.style.color =
+                            adjustment > 0
+                                ? "#2e7d32"
+                                : "#c62828";
+
+                    }
+
+                    row.appendChild(cell);
+
+                });
+
+                adjustmentHistoryBody.appendChild(row);
+
+            });
+
+        }
+
+        adjustmentHistoryPageInfo.textContent =
+            "Page " + adjustmentHistoryCurrentPage;
+
+        adjustmentHistoryPrevious.disabled =
+            page <= 1;
+
+        adjustmentHistoryNext.disabled =
+            records.length < result.page_size ||
+            page >= 100000;
+
+    } catch (error) {
+
+    if (requestId !== adjustmentHistoryRequestId) {
+        return;
+    }
+
+    if (
+        !adjustOtHoursPage.hidden &&
+        getAdminToken() === token
+    ) {
+
+            renderAdjustmentHistoryMessage(
+                error.message ||
+                "Unable to load adjustment history."
+            );
+
+            adjustmentHistoryPrevious.disabled =
+                adjustmentHistoryCurrentPage <= 1;
+
+        } else if (
+            !adjustOtHoursPage.hidden &&
+            !hasAdminSession()
+        ) {
+
+            hideAdjustOtHoursPage();
+            showAdminLogin();
+
+        }
+
+    } finally {
+
+    if (requestId === adjustmentHistoryRequestId) {
+
+        adjustmentHistoryLoading = false;
+
+    }
+
+}
+
+}
+
+adjustmentHistoryPrevious.addEventListener("click", () => {
+
+    if (adjustmentHistoryCurrentPage > 1) {
+
+        loadAdjustmentHistory(
+            adjustmentHistoryCurrentPage - 1
+        );
+
+    }
+
+});
+
+adjustmentHistoryNext.addEventListener("click", () => {
+
+    loadAdjustmentHistory(
+        adjustmentHistoryCurrentPage + 1
+    );
+
+});
+
+/* END ADJUSTMENT HISTORY FUNCTIONS */
 /* ADJUST OT HOURS FORM SUBMISSION */
 
 let adjustOtHoursSubmitting = false;
@@ -3563,8 +3783,13 @@ adjustOtHoursForm.addEventListener("submit", async (event) => {
 
         adjustmentCompleted = true;
 
-        await initializeEmployeeDisplay();
-        await populateAdjustOtEmployees();
+       await initializeEmployeeDisplay();
+       await populateAdjustOtEmployees();
+
+       adjustmentHistoryRequestId++;
+       adjustmentHistoryLoading = false;
+
+       await loadAdjustmentHistory(1);
 
         adjustOtHoursForm.reset();
 
@@ -3648,8 +3873,9 @@ adjustOtHoursButton.addEventListener("click", async () => {
 
         }
 
-       await populateAdjustOtEmployees();
-       showAdjustOtHoursPage();
+await populateAdjustOtEmployees();
+showAdjustOtHoursPage();
+await loadAdjustmentHistory(1);
 
     } catch (error) {
 
