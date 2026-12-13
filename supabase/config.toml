@@ -1,0 +1,14 @@
+[functions.ot-call-start]
+verify_jwt = false
+
+[functions.ot-call-action]
+verify_jwt = false
+
+[functions.ot-call-cancel]
+verify_jwt = false
+
+[functions.ot-call-complete]
+verify_jwt = false
+
+[functions.ot-call-status]
+verify_jwt = false

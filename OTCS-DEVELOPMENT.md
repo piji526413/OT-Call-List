@@ -1,0 +1,29 @@
+# Local 100 Work Equipment Overtime Call System (OTCS)
+
+Development snapshot for `ot-call-integration` at base `06a2122`, December 13, 2026. The website URL and existing administrative endpoints are unchanged. No deployment or production writes.
+
+## Implementation
+
+1. `supabase/migrations/20261213000100_regular_ot.sql` targets the existing OTCS schema, not a blank database. The start function serializes requests and fixes the date in America/New_York. Completion locks the session, rejects an empty call, rechecks staff eligibility and updates only selected employees. A partial unique index covers all completed sessions collectively. Existing regular calls retain their dates and unknown historical scopes. New Job Pick and adjustments do not create regular sessions.
+2. `supabase/functions` contains start, action, cancel, complete and status handlers with a shared POST implementation. The approved site origin is unchanged. These use the existing custom administrator bearer token, SHA-256 digest, private validation functions and OT_AUTH_DB_* connection settings. Gateway JWT validation is disabled for these five functions because the administrator token is not a Supabase JWT. The server must validate every token. No secret values are in the source.
+3. `ot-call.js`, `ot-ui.js`, `ot.css`, `index.html` and the logout event in `admin-auth.js` connect the controls. CTA stays separate at the bottom, unranked and eligible in every scope. New CTA actions use job_type CTA and zero hours. No CTA hours or snapshots are written. A P/S/C action for CI or Painter adds eight hours. Explicit N/C consumes one opportunity and adds zero. Clearing deletes a pending action. Cancellation discards the unfinished session. Neither consumes the date. T/C starts off and is enabled for a selected action. The latest completed call shows green T/C indicators until another call begins.
+4. History reads completed sessions and their actions through existing RLS. Set HISTORY_DATES in `ot-ui.js` to change the default of three. The hours column shows current hours. P/S/C cells show recorded responses by original date. N/C and unselected cells stay blank. The SQL history view uses invoker rights and original dates. Previously recorded history is retained.
+5. Tests use only synthetic data. The administrator token remains in memory. A full refresh requires administrator sign-in again, then restores the active session and saved responses. Reconnection with a valid login restores work automatically. Status failure disables writes and offers retry. Unsaved changes are never replayed automatically.
+
+## Production read-only findings
+
+Supabase plugin project zlwjqgdleetuliyroevp. Aggregate checks found zero null dates, zero active sessions, no duplicate completed dates and zero completed sessions whose New York completion date differed from their original date. The four public tables have RLS enabled. The private schema denies usage to anon and authenticated. The backend login is neither superuser nor BYPASSRLS. The existing history view was owner-executed and readable by both browser roles. The draft changes it to security_invoker. No employee rows were requested.
+
+## Reproducible checks
+
+- Run `npm ci --ignore-scripts` and `npm test` with Node and Chromium available. Override CHROMIUM if needed. The in-memory PGlite suite checks authorization, RLS, action edits, N/C, inactive staff, all scopes including CTA, unchanged employee and snapshot row versions, cancellation, empty calls, simulated midnight, duplicates and hour totals. Chromium intercepts all requests, substitutes synthetic configuration and checks login/logout, disabled controls, T/C, recovery, errors, date order and colors.
+- With Deno 2 and PostgreSQL 17 tools on PATH as a non-root user, run `bash tests/integration.sh`. It creates a fresh private temporary cluster with TCP disabled. It stops the cluster on exit and leaves its synthetic data and logs in the temporary directory. Never load tests/fixture.sql into an existing project. The test injects a Unix socket connection into the real handlers and replaces administrator validation with a synthetic digest check. Two simultaneous starts and two simultaneous completions must each produce exactly one success and one conflict.
+- Run `deno check --node-modules-dir=none --no-lock tests/integration.ts supabase/functions/ot-call-*/index.ts` and `deno lint supabase/functions tests/integration.ts`.
+
+All three test suites passed locally, including native PostgreSQL 17.11. No live Supabase gateway, PostgREST embedding, production credentials, real administrator mutations or website launch were exercised. Synthetic fixtures model the relevant existing functions and policies only.
+
+## Remaining release work
+
+Repeat the read-only compatibility checks before release. The migration refuses active sessions, null dates and duplicate completed dates. Validate against a separate Supabase staging copy with synthetic data, including the real admin login, role grants, PostgREST response shape, TLS, gateway CORS, refresh and existing employee administration, PIN, adjustments and New Job Pick workflows. Confirm external consumers support the CTA job type. Preserve a recovery snapshot and prior function definitions before any approved rollout. Coordinate migration, all five handlers and frontend together because the start function now requires a scope. Do not run a legacy start handler against the upgraded database. No production changes, employee import, merge or launch are authorized by this work.
+
+Security review: The driver option require disables certificate checks. The checkpoint enforces certificate and hostname validation. If staging uses a private CA, configure OT_AUTH_DB_CA with the trusted PEM certificate before testing. Never disable verification.

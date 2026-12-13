@@ -82,9 +82,11 @@ function getAdminToken() {
 /* CLEAR LOCAL ADMINISTRATOR SESSION */
 
 function clearAdminSession() {
+    const hadToken = Boolean(adminSessionToken);
 
     adminSessionToken = null;
     adminSessionExpiresAt = 0;
+    if (hadToken) window.dispatchEvent(new Event("ot-logout"));
 }
 
 /* SERVER-SIDE SESSION VALIDATION */

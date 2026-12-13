@@ -1,0 +1,78 @@
+.call-controls {
+  flex-wrap: wrap;
+  align-items: center;
+}
+#callScope,
+#callList td select {
+  border: 1px solid #8ca5bc;
+  border-radius: 6px;
+  background: white;
+  color: #123a60;
+  font: inherit;
+  padding: 7px;
+}
+#callList .department,
+#otHistory {
+  overflow-x: auto;
+}
+#callList table {
+  min-width: 530px;
+}
+#otHistory table {
+  table-layout: auto;
+  white-space: nowrap;
+}
+#otHistory .action-p {
+  background: #157343;
+  color: white;
+}
+#otHistory .action-s {
+  background: #0065aa;
+  color: white;
+}
+#otHistory .action-c {
+  background: #b62525;
+  color: white;
+}
+#otHistory td[class^="action-"] {
+  font-weight: bold;
+}
+.ot-switch {
+  appearance: none;
+  vertical-align: middle;
+  width: 36px;
+  height: 21px;
+  background: #75889a;
+  border-radius: 15px;
+  padding: 3px;
+  cursor: pointer;
+  margin: 0;
+}
+.ot-switch:before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+}
+.ot-switch:checked {
+  background: #198754;
+}
+.ot-switch:checked:before {
+  transform: translateX(15px);
+}
+.ot-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#otRetry:not([hidden]) {
+  display: block;
+  margin: 0 auto 14px;
+  padding: 8px 12px;
+  color: #003b71;
+  background: white;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}

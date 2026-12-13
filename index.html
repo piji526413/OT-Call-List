@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MTA Work Equipment OT Call List</title>
+<title>Local 100 Work Equipment Overtime Call System (OTCS)</title>
 
 <style>
 * {
@@ -1099,6 +1099,7 @@ footer {
 /* END ADJUSTMENT HISTORY SECTION */
 </style>
  <link rel="stylesheet" href="./admin-login.css">
+<link rel="stylesheet" href="./ot.css">
 </head>
 
 <body>
@@ -1106,7 +1107,7 @@ footer {
 <header>
     <div class="header-content">
         <img src="./mta-logo.png" alt="MTA Logo">
-        <h1>MTA WORK EQUIPMENT<br>OVERTIME CALL LIST</h1>
+        <h1>Local 100 Work Equipment Overtime Call System (OTCS)</h1>
     </div>
 </header>
 
@@ -1137,6 +1138,12 @@ footer {
 
         <div class="call-controls">
 
+            <select id="callScope" aria-label="Call departments" disabled>
+                <option value="">Choose departments</option>
+                <option value="CI">CI only</option>
+                <option value="Painter">Painter only</option>
+                <option value="Combined">CI and Painter</option>
+            </select>
             <button id="callButton"
                 class="main-button call-button" disabled>
                 CALL
@@ -1154,12 +1161,14 @@ footer {
 
         </div>
 
-        <div class="status-message" id="callStatus">
-            Status: No active call
+        <div class="status-message" id="callStatus" role="status">
+            Checking call status…
         </div>
 
+        <button type="button" id="otRetry" hidden>Retry call status</button>
+
         <div class="preview-notice">
-            DEVELOPMENT PREVIEW — Sample employee data only.
+            Loading employee data…
         </div>
 
         <!-- CAR INSPECTORS -->
@@ -1285,12 +1294,8 @@ footer {
 
     <section id="history" class="page">
 
-        <h2 class="page-heading">OVERTIME HOURS LIST</h2>
-
-        <div class="placeholder">
-            The OT History page is under development.
-        </div>
-
+        <h2 class="page-heading">OT HISTORY</h2>
+        <div id="otHistory" role="region" aria-label="Recent overtime dates" tabindex="0"></div>
     </section>
 
     <!-- ADMINISTRATION PAGE -->
@@ -1930,6 +1935,8 @@ footer {
 
         </div>
 
+        <button type="button" id="otRetry" hidden>Retry call status</button>
+
         <div class="preview-notice">
             Changing the administrator PIN will
             log out all administrator sessions.
@@ -1997,6 +2004,8 @@ footer {
             </select>
 
         </div>
+
+        <button type="button" id="otRetry" hidden>Retry call status</button>
 
         <div class="preview-notice">
             WARNING: This operation resets all
@@ -2190,7 +2199,7 @@ footer {
 </main>
 
 <footer>
-    MTA Work Equipment — Overtime Call List
+    Local 100 Work Equipment Overtime Call System (OTCS)
 </footer>
 
 <script src="./supabase-config.js"></script>
@@ -2299,6 +2308,7 @@ function showPage(pageId, button) {
     });
 
     button.classList.add("active");
+    if (pageId !== "admin") window.dispatchEvent(new Event("ot-refresh"));
 }
 
 
@@ -2345,6 +2355,7 @@ function buildDepartmentTable(list, tableId) {
     sorted.forEach((employee, index) => {
 
         const row = document.createElement("tr");
+        row.dataset.otEmployee = employee.id;
 
         row.appendChild(createCell(index + 1));
 
@@ -2388,6 +2399,7 @@ function buildCTATable() {
     employees.cta.forEach(employee => {
 
         const row = document.createElement("tr");
+        row.dataset.otEmployee = employee.id;
 
         row.appendChild(
             createCell(employee.name, "employee-name")
@@ -2428,6 +2440,7 @@ async function initializeEmployeeDisplay() {
         buildDepartmentTable(employees.ci, "ciTable");
         buildDepartmentTable(employees.painters, "painterTable");
         buildCTATable();
+        window.dispatchEvent(new Event("ot-roster"));
 
         const totalEmployees =
             employees.ci.length +
@@ -2530,8 +2543,8 @@ try {
     }
 
     showAdminDashboard();
+    window.dispatchEvent(new Event("ot-refresh"));
 
-    
 } catch (error) {
     clearAdminSession();
     showAdminLogin();
@@ -4608,5 +4621,6 @@ adminLogoutButton.addEventListener("click", async () => {
 
 </script>
 
+<script src="./ot-ui.js"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ async function otCallRequest(endpoint, body) {
 
     const result = await response.json().catch(() => null);
 
+    if (response.status === 401 && getAdminToken() === token) clearAdminSession();
     if (!response.ok || result?.success !== true) {
         throw new Error(
             result?.error || "OT Call request failed."
@@ -53,8 +54,8 @@ function normalizeOtSessionId(sessionId) {
 
 /* START OT CALL */
 
-async function startOtCall() {
-    const result = await otCallRequest("ot-call-start");
+async function startOtCall(scope) {
+    const result = await otCallRequest("ot-call-start", { scope });
 
     return normalizeOtSessionId(result.session_id);
 }
