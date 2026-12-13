@@ -37,6 +37,18 @@ type Endpoint =
   | "action"
   | "complete"
   | "cancel";
+export function verifiedHost(host: string) {
+  // postgres.js omits SNI for IP literals. Require a single DNS host.
+  if (
+    host.length > 253 || !/^[a-z]/i.test(host.split(".").at(-1) || "") ||
+    !host.split(".").every((label) =>
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)
+    )
+  ) {
+    throw Error("Expected database DNS hostname");
+  }
+  return host;
+}
 function connect() {
   const env = (key: string) => {
     const value = Deno.env.get("OT_AUTH_DB_" + key);
@@ -44,7 +56,7 @@ function connect() {
     return value;
   };
   return postgres({
-    host: env("HOST"),
+    host: verifiedHost(env("HOST")),
     port: Number(Deno.env.get("OT_AUTH_DB_PORT") || 5432),
     username: env("USER"),
     password: env("PASSWORD"),

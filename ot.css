@@ -153,3 +153,61 @@ nav {
 .board-page [role="alert"] {
   color: #a02727;
 }
+
+/* Keep phone navigation and controls accessible without page-wide scrolling. */
+@media (max-width: 600px) {
+  nav button {
+    flex: 1 1 30%;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .main-button,
+  .board-page button,
+  .manage-edit-button,
+  .manage-remove-button {
+    min-height: 44px;
+  }
+  body input:not([type="checkbox"]):not([type="radio"]),
+  body select,
+  body textarea,
+  #callScope,
+  #callList td select,
+  .board-page select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  #callList .department,
+  #otHistory,
+  #holidayList {
+    overscroll-behavior-x: contain;
+  }
+  #callList .ot-switch {
+    width: 44px;
+    height: 28px;
+    padding: 4px;
+  }
+  #callList .ot-switch::before {
+    height: 20px;
+    width: 20px;
+  }
+  #callList .ot-switch:checked::before {
+    transform: translateX(16px);
+  }
+  .board-page label {
+    width: 100%;
+    margin-right: 0;
+  }
+  .board-page label input,
+  .board-page label select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+  }
+  #holidayActions {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  #otHistory th,
+  #otHistory td {
+    min-width: 38px;
+  }
+}

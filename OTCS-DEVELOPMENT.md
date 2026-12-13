@@ -51,3 +51,7 @@ The connected organization uses Free. Supabase grants two free projects across q
 Run `bash tests/staging/run.sh` with Docker Compose v2, Bash 4+ and Deno 2. The test downloads dependencies, then runs a disposable PostgreSQL cluster, PostgREST, Kong and the holiday and assignment Deno handlers on a shared loopback network with no external network interface or published ports. Its local-only authentication fixture and gateway key must never be deployed. The script removes the stack on exit.
 
 The HTTP suite passed with three synthetic employees. It covers missing API keys, unauthorized writes, catalog reads, an observed Independence Day work date, unpublished drafts, publication, assignment writes, public reads and clearing. PostgreSQL integration also checks rejected changes with invalid sessions, stale updates, expiration, employee invariance and concurrent requests. Chromium checks administrator login, logout, PIN change, employee management, adjustments and New Job Pick client requests with intercepted responses. Full administrator backend behavior, TLS and hosted Supabase routing still need a separately approved project with real authentication code and synthetic records.
+
+## Final verification follow-up
+
+See [pre-production review and rollback plan](RELEASE-REVIEW.md) and the [staging-only browser guide](tests/hosted/MANUAL.md). These supersede the earlier staging assessment. The hosted staging project exists. Production release remains on hold.

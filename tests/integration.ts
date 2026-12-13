@@ -1,7 +1,13 @@
 // deno-lint-ignore no-import-prefix -- Pin the same driver in standalone Edge bundles and isolated tests.
 import postgres from "npm:postgres@3.4.7";
 import assert from "node:assert/strict";
-import { handler } from "../supabase/functions/_shared/ot.ts";
+import { handler, verifiedHost } from "../supabase/functions/_shared/ot.ts";
+assert.equal(verifiedHost("db.example.invalid"), "db.example.invalid");
+for (
+  const host of ["127.0.0.1", "::1", "host,other", "host/path", "db:5432", ""]
+) {
+  assert.throws(() => verifiedHost(host));
+}
 const [dir] = Deno.args;
 assert.match(dir, /^\/tmp\/otcs\.[a-zA-Z0-9]{8}$/);
 const open = (username: string) =>
