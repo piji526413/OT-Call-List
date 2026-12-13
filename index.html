@@ -1121,6 +1121,9 @@ footer {
         OT History
     </button>
 
+    <button onclick="showPage('holiday', this)">Holiday OT</button>
+    <button onclick="showPage('assignment', this)">OT Job Assignment</button>
+
     <button onclick="showPage('admin', this)">
         Administration
     </button>
@@ -1296,6 +1299,36 @@ footer {
 
         <h2 class="page-heading">OT HISTORY</h2>
         <div id="otHistory" role="region" aria-label="Recent overtime dates" tabindex="0"></div>
+    </section>
+
+    <section id="holiday" class="page board-page">
+        <h2 class="page-heading">Holiday OT</h2>
+        <p id="holidayState" role="status"></p>
+        <form id="holidayStart" hidden>
+            <label>Designated holiday <select id="holidaySlot" required></select></label>
+            <label>Work date (use the observed date when applicable) <input id="holidayDate" type="date" required></label>
+            <button>Start new draft</button>
+        </form>
+        <div id="holidayList"></div>
+        <div id="holidayActions" hidden>
+            <button id="holidaySave">Save draft</button>
+            <button id="holidayCommit">Commit list</button>
+            <button id="holidayEdit">Edit committed list</button>
+        </div>
+        <p id="holidayNotice" role="alert"></p>
+        <button id="holidayRefresh" class="secondary">Reload list</button>
+    </section>
+    <section id="assignment" class="page board-page">
+        <h2 class="page-heading">OT Job Assignment</h2>
+        <p id="assignmentMessage" aria-live="polite"></p>
+        <p id="assignmentTime"></p>
+        <form id="assignmentForm" hidden>
+            <label>Message <textarea id="assignmentText" maxlength="4000" rows="6" required></textarea></label>
+            <p>Public until midnight New York time.</p>
+            <button>Publish message</button>
+            <button id="assignmentClear" type="button" class="secondary">Clear message</button>
+        </form>
+        <p id="assignmentNotice" role="alert"></p>
     </section>
 
     <!-- ADMINISTRATION PAGE -->
@@ -4622,5 +4655,6 @@ adminLogoutButton.addEventListener("click", async () => {
 </script>
 
 <script src="./ot-ui.js"></script>
+<script src="./boards.js"></script>
 </body>
 </html>

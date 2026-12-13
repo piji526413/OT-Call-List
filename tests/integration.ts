@@ -84,6 +84,133 @@ try {
   assert.equal((await call("start", { scope: "Combined" })).status, 409);
   assert.equal((await call("status")).completed, true);
   console.log("Edge and PostgreSQL concurrency checks passed");
+  await db.unsafe(
+    await Deno.readTextFile(
+      "supabase/migrations/20261213000200_current_lists.sql",
+    ),
+  ).simple();
+  const catalog = await db`select name from holiday_catalog order by slot`;
+  assert.deepEqual(
+    catalog.map((row) => row.name),
+    JSON.parse(await Deno.readTextFile("tests/holidays.json")),
+  );
+  const snapshot = () =>
+    db`select to_jsonb(e) as row from employees e order by id`;
+  const before = await snapshot();
+  const bad = "a".repeat(64);
+  for (const endpoint of ["holiday", "assignment"] as const) {
+    assert.equal(
+      (await call(endpoint, { operation: "read" }, bad)).status,
+      401,
+    );
+  }
+  assert.equal((await call("holiday", { operation: "read" })).list, null);
+  const start = { operation: "start", slot: 6, date: "2026-07-03" };
+  for (const operation of ["publish", "clear"]) {
+    const body = { operation, message: "Unauthorized test" };
+    for (const key of [bad, ""]) {
+      assert.equal((await call("assignment", body, key)).status, 401);
+    }
+  }
+  await assert.rejects(
+    db`insert into holiday_catalog values(12,'Extra holiday')`,
+    /check constraint/,
+  );
+  assert.equal((await call("holiday", { ...start, slot: 12 })).status, 409);
+  let list = (await call("holiday", start)).list;
+  assert.equal(list.committed, false);
+  assert.equal(list.slot, 6);
+  assert.equal(list.work_date, "2026-07-03");
+  assert.equal(
+    (await db`select count(*)::int n from holiday_catalog`)[0].n,
+    11,
+  );
+  const draft = list.revision;
+  for (const choice of ["C", "N/C", "", null]) {
+    assert.equal(
+      (await call("holiday", {
+        operation: "save",
+        revision: draft,
+        choices: { 1: choice },
+      })).status,
+      409,
+    );
+  }
+  assert.equal(
+    (await call("holiday", {
+      operation: "save",
+      revision: draft,
+      choices: { 999: "P" },
+    })).status,
+    409,
+  );
+  const choices = { 1: "S", 2: "P" };
+  list =
+    (await call("holiday", { operation: "save", revision: draft, choices }))
+      .list;
+  assert.deepEqual(
+    (await call("holiday", { operation: "read" })).list.choices,
+    choices,
+  );
+  await db`set role anon`;
+  assert.equal((await db`select * from holiday_ot`).length, 0);
+  await assert.rejects(db`delete from holiday_ot`, /permission denied/);
+  await db`reset role`;
+  assert.equal(
+    (await call("holiday", { operation: "commit", revision: draft, choices }))
+      .status,
+    409,
+  );
+  list = (await call("holiday", {
+    operation: "commit",
+    revision: list.revision,
+    choices,
+  })).list;
+  assert(list.committed && list.updated_at);
+  await db`set role anon`;
+  assert.equal((await db`select * from holiday_ot`).length, 1);
+  await db`reset role`;
+  list = (await call("holiday", { operation: "edit", revision: list.revision }))
+    .list;
+  assert.equal(list.committed, false);
+  await db`set role authenticated`;
+  assert.equal((await db`select * from holiday_ot`).length, 0);
+  await db`reset role`;
+  list = (await call("holiday", {
+    operation: "commit",
+    revision: list.revision,
+    choices: { 3: "S" },
+  })).list;
+  list = (await call("holiday", {
+    ...start,
+    slot: 2,
+    date: "2027-01-18",
+    revision: list.revision,
+  }))
+    .list;
+  assert.deepEqual(list.choices, {});
+  assert.equal((await db`select * from holiday_ot`).length, 1);
+  assert.deepEqual(await snapshot(), before);
+  const publish = (message: string) =>
+    call("assignment", { operation: "publish", message });
+  assert.equal((await publish("  ")).status, 409);
+  assert.equal((await publish("First")).board.message, "First");
+  assert.equal((await publish("Second")).board.message, "Second");
+  await db`set role anon`;
+  const rows =
+    await db`select message, (expires_at at time zone 'America/New_York')::time::text as midnight from ot_assignment`;
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].midnight, "00:00:00");
+  assert.equal(rows[0].message, "Second");
+  await assert.rejects(db`delete from ot_assignment`, /permission denied/);
+  await db`reset role`;
+  await db`update ot_assignment set expires_at=now()-interval '1 second'`;
+  await db`set role anon`;
+  assert.equal((await db`select * from ot_assignment`).length, 0);
+  await db`reset role`;
+  assert.equal((await call("assignment", { operation: "clear" })).status, 200);
+  assert.equal((await db`select * from ot_assignment`).length, 0);
+  console.log("Holiday and assignment PostgreSQL, RLS and Edge checks passed");
 } finally {
   await db.end();
 }

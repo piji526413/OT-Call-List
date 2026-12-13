@@ -1,0 +1,20 @@
+_format_version: "2.1"
+consumers:
+  - username: synthetic
+    keyauth_credentials:
+      - key: local-test-only
+plugins:
+  - name: key-auth
+    config:
+      key_names: [apikey]
+services:
+  - name: rest
+    url: http://127.0.0.1:3000/
+    routes:
+      - name: rest
+        paths: [/rest/v1/]
+  - name: edge
+    url: http://127.0.0.1:8001/
+    routes:
+      - name: edge
+        paths: [/functions/v1/]

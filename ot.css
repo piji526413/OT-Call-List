@@ -76,3 +76,80 @@
   border-radius: 6px;
   cursor: pointer;
 }
+nav {
+  flex-wrap: wrap;
+}
+.board-page {
+  max-width: 850px;
+  margin: auto;
+  color: #173854;
+}
+.board-page button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #0065aa;
+  color: white;
+  border: 1px solid #0065aa;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 6px 6px 6px 0;
+}
+.board-page button.secondary {
+  background: white;
+  color: #005a95;
+}
+.board-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.board-page form,
+#assignmentMessage {
+  background: white;
+  border: 1px solid #c7d7e6;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.board-page input,
+.board-page select,
+.board-page textarea {
+  padding: 8px;
+  background: white;
+  border: 1px solid #7894ab;
+  color: #123552;
+  border-radius: 5px;
+  font: inherit;
+  max-width: 100%;
+}
+.board-page label {
+  display: inline-block;
+  margin: 6px 10px 6px 0;
+  font-weight: bold;
+}
+#assignmentForm label,
+#assignmentText {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+#assignmentMessage {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+#holidayList {
+  overflow: auto;
+}
+#holidayList table {
+  table-layout: auto;
+}
+#holidayActions {
+  position: sticky;
+  bottom: 0;
+  background: #f2f7fc;
+  padding: 8px;
+}
+.board-page [role="alert"] {
+  color: #a02727;
+}

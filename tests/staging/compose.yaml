@@ -1,0 +1,44 @@
+# Disposable, internal-only network. No published ports or hosted project config.
+services:
+  db:
+    network_mode: none
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  rest:
+    network_mode: "service:db"
+    image: postgrest/postgrest:v12.2.3
+    environment:
+      PGRST_DB_URI: postgres://local_api@127.0.0.1:5432/postgres
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_SCHEMAS: public
+  gateway:
+    network_mode: "service:db"
+    image: kong:2.8.1
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/local.yml
+      KONG_ADMIN_LISTEN: "off"
+      KONG_PROXY_LISTEN: "127.0.0.1:8000"
+      KONG_NGINX_WORKER_PROCESSES: "1"
+    volumes:
+      - ./kong.yml:/etc/kong/local.yml:ro
+  edge:
+    network_mode: "service:db"
+    image: denoland/deno:2.5.6
+    working_dir: /app
+    environment:
+      DENO_DIR: /tmp/cache
+    volumes:
+      - ./server.ts:/app/tests/staging/server.ts:ro
+      - ./check.ts:/app/tests/staging/check.ts:ro
+      - ../../supabase/functions/_shared:/app/supabase/functions/_shared:ro
+      - ${OT_TEST_CACHE:?use run.sh}:/tmp/cache/npm:ro
+    command: ["run", "--cached-only", "--no-lock", "--allow-read", "--allow-env", "--allow-net", "tests/staging/server.ts"]

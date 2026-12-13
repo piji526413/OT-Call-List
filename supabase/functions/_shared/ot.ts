@@ -11,6 +11,11 @@ const headers = {
   "Cache-Control": "no-store",
 };
 const conflicts = [
+  "Invalid holiday selection",
+  "Invalid holiday transition",
+  "Invalid assignment",
+  "Invalid holiday or date",
+  "List changed. Reload before editing",
   "Call already active",
   "Call already completed today",
   "Call is not active",
@@ -24,7 +29,14 @@ const conflicts = [
 ];
 const validId = (n: unknown) =>
   typeof n === "number" && Number.isSafeInteger(n) && n > 0;
-type Endpoint = "start" | "status" | "action" | "complete" | "cancel";
+type Endpoint =
+  | "holiday"
+  | "assignment"
+  | "start"
+  | "status"
+  | "action"
+  | "complete"
+  | "cancel";
 function connect() {
   const env = (key: string) => {
     const value = Deno.env.get("OT_AUTH_DB_" + key);
@@ -69,7 +81,14 @@ export function handler(endpoint: Endpoint, open = connect) {
     let b;
     try {
       const raw = await req.text();
-      if (raw.length > 2048) return fail(413, "Request too large");
+      if (
+        raw.length >
+          (endpoint === "holiday"
+            ? 131072
+            : endpoint === "assignment"
+            ? 24576
+            : 2048)
+      ) return fail(413, "Request too large");
       b = JSON.parse(raw || "{}");
       if (!b || typeof b !== "object" || Array.isArray(b)) throw Error();
     } catch {
@@ -86,7 +105,10 @@ export function handler(endpoint: Endpoint, open = connect) {
     if (
       endpoint === "start" && !["CI", "Painter", "Combined"].includes(scope)
     ) return fail(400, "Invalid scope");
-    if (!["status", "start"].includes(endpoint) && !validId(s)) {
+    if (
+      !["status", "start", "holiday", "assignment"].includes(endpoint) &&
+      !validId(s)
+    ) {
       return fail(400, "Invalid session ID");
     }
     if (
@@ -103,6 +125,22 @@ export function handler(endpoint: Endpoint, open = connect) {
       sql = open();
       let data = {};
       switch (endpoint) {
+        case "holiday":
+          data = {
+            list:
+              (await sql`select ot_private.holiday_request(${hash},${
+                sql.json(b)
+              }::jsonb) as list`)[0].list,
+          };
+          break;
+        case "assignment":
+          data = {
+            board:
+              (await sql`select ot_private.assignment_request(${hash},${
+                sql.json(b)
+              }::jsonb) as board`)[0].board,
+          };
+          break;
         case "status":
           data =
             (await sql`select ot_private.ot_call_status(${hash}) as state`)[0]

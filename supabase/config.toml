@@ -12,3 +12,9 @@ verify_jwt = false
 
 [functions.ot-call-status]
 verify_jwt = false
+
+[functions.ot-holiday]
+verify_jwt = false
+
+[functions.ot-assignment]
+verify_jwt = false
