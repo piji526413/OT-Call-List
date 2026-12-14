@@ -35,6 +35,7 @@ try {
   }));
   let list = null,
     board = null;
+  let starts = 0;
   let active = null,
     completed = false,
     failStatus = false;
@@ -76,7 +77,9 @@ try {
       return send(history.slice(0, Number(url.searchParams.get("limit"))));
     }
     if (file === "ot-adjustment-history") return send({success:true,records:[],page_size:10});
+    if (file === "ot-public-status") return send({today:"2026-01-04",completed,inProgress:!!active});
     if (file === "admin-login") {
+      if(req.postDataJSON().pin==="9999")return send({success:false,error:"Invalid PIN"});
       return send({ success: true, token: "a".repeat(64), expires_in: 28800 });
     }
     if (file === "admin-logout") return send({ success: true });
@@ -134,6 +137,7 @@ try {
         }
         return send({ success: true, active, completed });
       case "ot-call-start":
+        starts++;
         active = { id: 7, scope: b.scope, date: "2026-01-04", actions: [] };
         return send({ success: true, session_id: 7 });
       case "ot-call-action":
@@ -174,7 +178,27 @@ try {
   };
   await p.goto("https://test.invalid/index.html");
   assert(await p.isDisabled("#cancelButton"));
-  await login();
+  await p.click("#callButton");
+  await p.waitForSelector("#signIn[open]");
+  await capture("call-login");
+  await p.click("#adminLoginCancel");
+  assert.equal(starts,0);
+  await p.click("#callButton");
+  await p.fill("#adminPin","9999");
+  await p.click("#adminLoginButton");
+  await p.waitForSelector("#adminLoginMessage:not(:empty)");
+  assert.equal(await p.textContent("#adminLoginMessage"),"Invalid PIN");
+  await capture("invalid-pin");
+  assert.equal(starts,0);
+  await p.fill("#adminPin","1234");
+  assert.equal(await p.textContent("#adminLoginMessage"),"");
+  await p.click("#adminLoginButton");
+  await p.waitForSelector("#cancelButton:enabled");
+  assert.equal(starts,1);
+  assert(await p.isDisabled("#callButton"));
+  await p.click("#cancelButton");
+  await p.click("#decision button:last-child");
+  await p.waitForSelector("#callButton:enabled");
   const title = "Local 100 Work Equipment Overtime Call System (OTCS)";
   assert.equal(await p.title(), title);
   assert.equal(await p.textContent("header h1"), title);
@@ -209,9 +233,14 @@ try {
   await p.waitForSelector("#ctaTable select");
   assert.equal(await p.locator("#ctaTable td").count(), 3);
   assert.equal(await p.locator("#painterTable select").count(), 1);
-  assert(await p.isDisabled("#completeButton"));
+  assert(await p.isEnabled("#completeButton"));
+  await capture("active");
+  await p.click("#completeButton");
+  assert((await p.innerText("#callStatus")).includes("Select at least"));
+  assert(!completed);
   assert.equal(await color("#cancelButton"), "rgb(179, 35, 49)");
   await p.click("#cancelButton");
+  await capture("cancel-confirm");
   await p.click("#decision button:first-child");
   assert(active);
   await p.click("#cancelButton");
@@ -220,10 +249,26 @@ try {
   await p.selectOption("#ciTable select", "P");
   await p.waitForSelector("#ciTable input:enabled");
   assert(!(await p.isChecked("#ciTable input")));
+  for(const width of [1280,390]){
+    await p.setViewportSize({width,height:900});
+    await p.waitForTimeout(150); await p.click("#ciTable select");
+    await p.waitForSelector("#otChoices [aria-selected=true]");
+    await p.hover("#otChoices [data-index='2']");
+    assert.equal(await color("#otChoices [aria-selected=true]"),"rgb(7, 85, 56)");
+    assert.equal(await color("#otChoices [data-index='2']"),"rgb(206, 242, 220)");
+    if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"/"+width+"-dropdown.png",fullPage:false});
+    await p.keyboard.press("Escape");
+  }
   await p.check("#ciTable input");
   await p.waitForSelector("#ciTable input:checked:enabled");
-  await p.selectOption("#ctaTable select", "N/C");
+  await p.selectOption("#painterTable select","S");
+  await p.waitForSelector("#painterTable input:enabled");
+  await p.check("#painterTable input");
+  await p.waitForSelector("#painterTable input:checked:enabled");
+  await p.click("#ctaTable select"); await p.locator("#otChoices [role=option]").filter({hasText:"N/C"}).click({timeout:3000});
   await p.waitForSelector("#ctaTable input:enabled");
+  await p.check("#ctaTable input");
+  await p.waitForSelector("#ctaTable input:checked:enabled");
   await p.reload();
   assert(await p.isDisabled("#cancelButton"));
   await login();
@@ -244,6 +289,7 @@ try {
   await p.click("#completeButton");
   await p.click("#decision button:last-child");
   await p.waitForSelector("#ciTable .tc-dot.enabled");
+  assert.equal(await p.locator("#callList tbody .tc-dot.enabled").count(),3);
   assert(await p.isDisabled("#cancelButton"));
   assert(await p.isDisabled("#callButton"));
   assert.equal(await color("#ciTable .tc-dot.enabled"), "rgb(25, 135, 84)");
@@ -253,10 +299,16 @@ try {
   await p.click("nav button:nth-child(2)");
   await p.waitForSelector("#otHistory tbody .action-p");
   assert.equal(await p.locator("#otHistory table").count(),3);
-  assert.deepEqual(await p.locator("#otHistory table").first().locator("th[colspan='2']").allTextContents(),["2026-01-04","2026-01-03","2026-01-02","2026-01-01","2025-12-22"]);
-  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(5).textContent(),"8");
-  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(11).textContent(),"0");
+  assert.deepEqual(await p.locator("#otHistory table").first().locator("th[colspan='4']").allTextContents(),["01/04/26","01/03/26","01/02/26","01/01/26","12/22/25"]);
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(7).textContent(),"8");
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(19).textContent(),"0");
+  assert.equal(await p.locator("#otHistory thead .action-c").count(),15);
   await capture("history");
+  const older=history.splice(3);
+  await p.click("nav button:nth-child(2)");
+  await p.waitForFunction(()=>document.querySelectorAll("#otHistory thead .action-p").length===9);
+  await capture("history-three");
+  history.push(...older);
   await p.click("nav button:nth-child(3)");
   await p.waitForSelector("#holidaySlot");
   assert.deepEqual(

@@ -28,7 +28,7 @@ Typography and alignment
 - Maintain consistent spacing, typography and table styling.
 Department presentation
 - Use consistent department headings and icons.
-- CTA must use a broom icon throughout the website.
+- CTA must use a hard-hat worker icon throughout the website.
 - Maintain alternating white and light-green table rows.
 Dropdowns
 Apply the following styling to every dropdown:
@@ -68,6 +68,7 @@ Confirmation windows
 - Align corresponding columns across department tables.
 Buttons:
 - Call: Green.
+- When available, Call prompts signed-out users for authentication and starts after validation. Active calls allow authorized cancellation and nonempty completion. Completed calls lock all controls for that New York date.
 - Cancel: Red.
 - Complete Call: Blue.
 - Equal dimensions and consistent spacing.
@@ -108,10 +109,7 @@ CI and Painter table structure:
 
 Seniority | Name | Current OT Hours | Date 1 | Date 2 | Date 3 | Date 4 | Date 5
 
-Each date must have two subcolumns:
-- Hours
-- Action
-Do not create separate P, S and C subcolumns.
+Each date groups historical Hours with P, S and C subcolumns. CTA has P, S and C only.
 
 Historical Hours must show the accumulated OT-hour snapshot for that date.
 
@@ -131,7 +129,7 @@ Additional requirements:
 - Footer legend: P = Pay, S = Save, C = Charge.
 - CTA must not display accumulated OT hours or ranking.
 - Use the applicable approved CTA historical action structure.
-- CTA icon must be a broom.
+- CTA icon must be a hard-hat worker.
 - Ensure the five-date table remains usable on iPhone.
 5. Holiday Overtime List
 - Page title: Holiday Overtime List.
@@ -216,7 +214,7 @@ Everyone can view published assignments without authentication.
 - Login button: Green.
 - Cancel button: Red.
 - Equal button dimensions.
-- Center the PIN field label.
+- Center the PIN field. Use an accessible label without a visible duplicate. Clear Invalid PIN on input.
 - Remove redundant instructional text.
 - Preserve the lock icon and authorized-shop-stewards notice.
 - Preserve existing login, validation, session expiration, logout and lockout protections.
@@ -235,7 +233,7 @@ Everyone can view published assignments without authentication.
 9. Manage Employees
 - Use Title Case headings.
 - Maintain three separate department tables.
-- Use consistent department icons, including CTA broom.
+- Use consistent department icons, including CTA hard-hat worker.
 - Center all table headings and contents.
 - Use consistent green table headers and alternating row colors.
 - Make Add Employee button prominent, with a plus icon.

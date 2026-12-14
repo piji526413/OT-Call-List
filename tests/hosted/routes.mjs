@@ -11,6 +11,7 @@ export const files = new Set([
   "admin-change-pin.js",
   "ot-call.js",
   "ot-ui.js",
+  "choices.js",
   "boards.js",
 ]);
 export const actions = new Set([
@@ -27,6 +28,7 @@ export const actions = new Set([
   "ot-call-start",
   "ot-call-action",
   "ot-call-status",
+  "ot-public-status",
   "ot-call-cancel",
   "ot-call-complete",
   "ot-holiday",

@@ -77,6 +77,8 @@ async function run(mode) {
       calls.history++;
       return send(history);
     }
+    if (name === "ot-public-status")
+      return send({today, inProgress:!!active,completed:history.some(h=>h.session_date===today)});
     if (name === "admin-login")
       return send({ success: true, token: "a".repeat(64), expires_in: 28800 });
     if (name === "admin-validate") return send({ valid: true });
@@ -184,14 +186,14 @@ async function run(mode) {
       mode === "finish" ? [before] : [],
     );
   } else {
-    assert.equal(await p.isEnabled("#callButton"), mode !== "public");
+    assert(await p.isEnabled("#callButton"));
     assert.deepEqual(writes, []);
     if (mode !== "public") {
       await p.click("nav button:last-child");
       await p.click("#adminLogoutButton");
       await p.waitForSelector("#adminPin");
       await settle();
-      assert(await p.isDisabled("#callButton"));
+      assert(await p.isEnabled("#callButton"));
       await login();
       await p.waitForSelector("#callButton:enabled");
     }
@@ -200,9 +202,9 @@ async function run(mode) {
   await p.reload();
   await settle();
   await blank();
-  assert(await p.isDisabled("#callButton"));
+  assert(await p.isEnabled("#callButton"));
   if (history.length)
-    assert((await p.textContent("#otHistory")).includes(before));
+    assert((await p.textContent("#otHistory")).includes("12/13/26"));
   await login();
   await p.waitForSelector("#callButton:enabled");
   await blank();

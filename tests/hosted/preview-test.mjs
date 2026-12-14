@@ -54,6 +54,7 @@ try {
       errors.push("Unexpected external request");
       return r.abort();
     }
+    if(url.pathname==="/functions/v1/ot-public-status")return r.fulfill({json:{completed:false,inProgress:false}});
     if (url.pathname.startsWith("/rest/")) return r.fulfill({ json: [] });
     return r.continue();
   });

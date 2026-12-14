@@ -400,3 +400,42 @@ dialog p{white-space:pre-line;line-height:1.5;overflow-wrap:anywhere}
  .manage-employees-table button{display:block;margin:4px auto}
  #otHistory td.employee-name{max-width:34vw;white-space:normal}
 }
+
+/* Shared controls and compact, scrollable date groups */
+#otChoices{position:fixed;z-index:1000;overflow:auto;overscroll-behavior:contain;background:white;color:#06432c;border:1px solid #559178;border-radius:8px;box-shadow:0 6px 18px #00372030;text-align:left;font:16px/1.3 Arial,sans-serif;outline:2px solid #15995755}
+#otChoices>div{padding:11px 12px;overflow-wrap:anywhere}
+#otChoices .group{font-size:14px;font-weight:bold;background:#def1e6}
+#otChoices [role=option]{cursor:pointer}
+#otChoices [aria-disabled]{opacity:.55;cursor:default}
+#otChoices [role=option]:not([aria-disabled]):not([aria-selected=true]):hover{background:#cef2dc}
+#otChoices [role=option][aria-selected=true]{background:#075538;color:white}
+#otChoices .highlight{outline:2px solid #159957;outline-offset:-2px}
+body select[aria-expanded=true],body button:focus-visible{outline:3px solid #15995788}
+body table :is(th,td){border:1px solid #649582}
+#callList .call-heading{gap:5px}
+#callStatus{text-align:center;font-weight:600}
+#adminLoginForm{display:block}
+body #adminLoginForm #adminPin{display:block;text-align:center!important;margin:10px auto 0;max-width:270px}
+#adminLoginMessage{color:#b32331;text-align:center;min-height:1.4em;margin:6px 0}
+#decision p{text-align:left}
+body #decision button[value=yes],body #signIn #adminLoginButton{background:var(--green)!important;color:white!important}
+body #decision button[value=cancel],body #signIn #adminLoginCancel{background:var(--red)!important;color:white!important}
+#holidayStart{text-align:center}
+#holiday h3{color:var(--forest);margin:12px auto 6px}
+#holidayState{text-align:center;margin:4px auto 10px}
+#otHistory .history-scroll{overflow:auto;isolation:isolate}
+#otHistory table{width:100%;border-collapse:separate;border-spacing:0;white-space:normal}
+#otHistory :is(th,td){font-size:14px;padding:5px 3px!important;min-width:29px;line-height:1.2;border:0;border-right:1px solid #659481;border-bottom:1px solid #659481}
+#otHistory th[scope=colgroup]{white-space:nowrap;font-weight:bold}
+#otHistory .history-name,#otHistory td.employee-name{min-width:108px;max-width:180px;width:15%;overflow-wrap:anywhere;box-shadow:1px 0 #538d70}
+#otHistory th[rowspan]:not(.history-name){width:76px;min-width:74px}
+#otHistory .action-p{background:#157343!important;color:white!important}
+#otHistory .action-s{background:#0065aa!important;color:white!important}
+#otHistory .action-c{background:#b62525!important;color:white!important}
+@media(max-width:600px){
+ #otHistory :is(th,td){font-size:13px;min-width:26px}
+ #otHistory th[rowspan]:not(.history-name){min-width:66px}
+ #otHistory .history-name,#otHistory td.employee-name{min-width:90px;width:90px}
+ #callList td select{font-size:16px;height:44px}
+ #callList .ot-switch{margin:6px 0}
+}

@@ -25,6 +25,7 @@
     if (department === "CTA") return true;
     return scope === "Combined" || scope === department;
   }
+  const shortDate = date => date.slice(5).replace("-", "/") + "/" + date.slice(2,4);
   function renderHistory() {
     history.replaceChildren();
     if (historyError || !recent.length) {
@@ -43,13 +44,14 @@
         th.rowSpan = rows;
         th.scope = cols > 1 ? "colgroup" : "col";
         row.append(th);
+        return th;
       }
       for (const label of cta ? ["Name"] : ["Seniority","Name","Current OT Hours"])
         heading(dates,label,1,2);
       const days = recent.map(day => {
-        heading(dates,day.session_date,cta ? 1 : 2);
+        heading(dates, shortDate(day.session_date), cta ? 3 : 4);
         if (!cta) heading(labels,"Hours");
-        heading(labels,"Action");
+        for (const code of actions) heading(labels,code).className = "action-"+code.toLowerCase();
         return new Map(day.ot_calls.map(c=>[c.employee_id,c.response]));
       });
       const body = table.createTBody();
@@ -62,7 +64,9 @@
           const action=day.get(emp.id);
           const snapshot=balances.find(h=>h.employee_id===emp.id && h.snapshot_date<=recent[j].session_date);
           if (!cta) row.append(createCell(snapshot?.[i===0?"ci_ot_hours":"painter_ot_hours"] ?? "—"));
-          row.append(actions.includes(action) ? createCell(action,"action-"+action.toLowerCase()) : createCell(""));
+          for (const code of actions) {
+            row.append(action === code ? createCell(code,"action-"+code.toLowerCase()) : createCell(""));
+          }
         });
       }
       const scroll=document.createElement("div");
@@ -79,14 +83,19 @@
     const active = state?.active;
     const ready = !!state && !busy;
     byId("otRetry").hidden = busy || !(error || historyError);
-    start.disabled = !ready || !!active || state.completed;
+    start.disabled = !ready || !!active || state.inProgress || state.completed;
     cancel.disabled = !ready || !active;
-    finish.disabled = cancel.disabled || !active?.actions.length;
+    finish.disabled = cancel.disabled;
     // History spans multiple dates. Only today's completed call belongs on Home.
     const today = nyDate();
     const completedToday = recent.find(call => call.session_date === today);
-    status.textContent = error || (active ? active.actions.length+" selected" :
-      state?.completed ? "Call completed today" : state ? "Ready to call" : "");
+    const phase = active ? "In Progress" +
+      (active.date !== today ? " (started " + shortDate(active.date) + ")" : "") +
+      " · " + active.actions.length + " selected"
+      : state?.inProgress ? "In Progress · Sign in through Administration to resume"
+      : state?.completed ? "Completed"
+      : state ? "Not Started" : busy ? "Checking…" : "Unavailable";
+    status.textContent = "OT Call: " + phase + (error ? " · " + error : "");
     const selections = new Map(
       (active?.actions || completedToday?.ot_calls || []).map((c) => [c.employee_id, c]),
     );
@@ -151,6 +160,16 @@
       }
     }
   }
+  async function publicStatus() {
+    const res = await fetch(SUPABASE_FUNCTIONS_URL + "/ot-public-status", {
+      method:"POST", headers:{apikey:SUPABASE_PUBLISHABLE_KEY}, cache:"no-store"
+    });
+    if (!res.ok) throw Error("Unable to check call status.");
+    const { completed, inProgress, today } = await res.json();
+    if (typeof completed !== "boolean" || typeof inProgress !== "boolean")
+      throw Error("Invalid call status.");
+    return {completed,inProgress,today};
+  }
   async function refresh(write, reload = false) {
     if (busy) {
       queued = true;
@@ -166,7 +185,7 @@
     }
     try {
       const token = getAdminToken();
-      const result = token ? await otCallRequest("ot-call-status") : null;
+      const result = token ? await otCallRequest("ot-call-status") : await publicStatus();
       state = token === getAdminToken() ? result : null;
     } catch (e) {
       state = null;
@@ -211,8 +230,20 @@
   }
   byId("otRetry").onclick = () => refresh(null, true);
 
-  start.onclick = () => refresh(() => startOtCall("Combined"));
+  start.onclick = () => {
+    if (getAdminToken()) return refresh(() => startOtCall("Combined"));
+    stewardLogin(() => refresh(async () => {
+      // Another steward may have started or completed a call during sign-in.
+      const current = await otCallRequest("ot-call-status");
+      if (!current.active && !current.completed) await startOtCall("Combined");
+    }, true));
+  };
   finish.onclick = async () => {
+    if (!state.active.actions.length) {
+      error = "Select at least one action before completing the call.";
+      draw();
+      return;
+    }
     const id = state.active.id;
     if (
       await ask("Complete Call",
@@ -232,6 +263,7 @@
     state = null;
     error = "";
     draw();
+    refresh();
   });
   window.addEventListener("ot-roster", () => {
     draw();
