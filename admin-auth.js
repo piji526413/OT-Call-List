@@ -9,8 +9,8 @@ let adminSessionExpiresAt = 0;
 
 async function adminLogin(pin) {
 
-    if (typeof pin !== "string" || !/^\d{4}$/.test(pin)) {
-        throw new Error("Please enter a four-digit PIN.");
+    if (typeof pin !== "string" || !/^\d{4,72}$/.test(pin)) {
+        throw new Error("Please enter a PIN of at least four digits.");
     }
 
     const response = await fetch(

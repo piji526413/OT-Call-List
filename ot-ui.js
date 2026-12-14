@@ -1,8 +1,7 @@
 (() => {
-  const HISTORY_DATES = 3;
+  const HISTORY_DATES = 5;
   const byId = (id) => document.getElementById(id);
-  const [scope, start, cancel, finish, status, history] = [
-    "callScope",
+  const [start, cancel, finish, status, history] = [
     "callButton",
     "cancelButton",
     "completeButton",
@@ -12,6 +11,7 @@
   const actions = ["P", "S", "C"];
   let state = null,
     recent = [],
+    balances = [],
     busy = false,
     queued = false,
     error = "",
@@ -31,74 +31,60 @@
       history.textContent = historyError || "No completed calls.";
       return;
     }
-    const table = document.createElement("table");
-    const head = table.createTHead(),
-      dates = head.insertRow(),
-      labels = head.insertRow();
-    function heading(row, value, span = 1, height = 1, cls = "") {
-      const th = document.createElement("th");
-      th.textContent = value;
-      th.colSpan = span;
-      th.rowSpan = height;
-      th.className = cls;
-      th.scope = span > 1 ? "colgroup" : "col";
-      row.append(th);
+    for (const [i, group] of [employees.ci,employees.painters,employees.cta].entries()) {
+      const cta = i === 2;
+      const table = document.createElement("table");
+      const head = table.createTHead(), dates = head.insertRow(), labels = head.insertRow();
+      function heading(row, value, cols=1, rows=1) {
+        const th = document.createElement("th");
+        th.textContent = value;
+        if(value==="Name") th.className="history-name";
+        th.colSpan = cols;
+        th.rowSpan = rows;
+        th.scope = cols > 1 ? "colgroup" : "col";
+        row.append(th);
+      }
+      for (const label of cta ? ["Name"] : ["Seniority","Name","Current OT Hours"])
+        heading(dates,label,1,2);
+      const days = recent.map(day => {
+        heading(dates,day.session_date,cta ? 1 : 2);
+        if (!cta) heading(labels,"Hours");
+        heading(labels,"Action");
+        return new Map(day.ot_calls.map(c=>[c.employee_id,c.response]));
+      });
+      const body = table.createTBody();
+      for (const emp of [...group].sort((a,b)=>a.seniority-b.seniority)) {
+        const row = body.insertRow();
+        if (!cta) row.append(createCell(emp.seniority));
+        row.append(createCell(emp.name+(emp.prep ? "*" : ""),"employee-name"));
+        if (!cta) row.append(createCell(emp.hours));
+        days.forEach((day,j)=>{
+          const action=day.get(emp.id);
+          const snapshot=balances.find(h=>h.employee_id===emp.id && h.snapshot_date<=recent[j].session_date);
+          if (!cta) row.append(createCell(snapshot?.[i===0?"ci_ot_hours":"painter_ot_hours"] ?? "—"));
+          row.append(actions.includes(action) ? createCell(action,"action-"+action.toLowerCase()) : createCell(""));
+        });
+      }
+      const scroll=document.createElement("div");
+      scroll.className="history-scroll";
+      scroll.tabIndex=0;
+      scroll.append(table);
+      history.append(departmentHeading(i),scroll);
     }
-    for (const label of ["Department", "Name", "Current OT hours"])
-      heading(dates, label, 1, 2);
-    const entries = recent.map((session) => {
-      heading(dates, session.session_date, 3);
-      for (const a of actions)
-        heading(labels, a, 1, 1, "action-" + a.toLowerCase());
-      return new Map(session.ot_calls.map((c) => [c.employee_id, c.response]));
-    });
-    const body = table.createTBody();
-    for (const emp of [
-      ...sortEmployees(employees.ci),
-      ...sortEmployees(employees.painters),
-    ]) {
-      const row = body.insertRow();
-      row.append(
-        createCell(emp.department),
-        createCell(emp.name, "employee-name"),
-        createCell(emp.hours),
-      );
-      for (const date of entries)
-        for (const a of actions)
-          row.append(
-            date.get(emp.id) === a
-              ? createCell(a, "action-" + a.toLowerCase())
-              : createCell(""),
-          );
-    }
-    history.append(table);
+    const legend=document.createElement("p");
+    legend.textContent="* = Prep-booth qualified.   P = Pay, S = Save, C = Charge.";
+    history.append(legend);
   }
   function draw() {
     const active = state?.active;
     const ready = !!state && !busy;
     byId("otRetry").hidden = busy || !(error || historyError);
-    if (active) scope.value = active.scope;
-    scope.disabled = !ready || !!active || state.completed;
-    start.disabled = scope.disabled || !scope.value;
+    start.disabled = !ready || !!active || state.completed;
     cancel.disabled = !ready || !active;
     finish.disabled = cancel.disabled || !active?.actions.length;
     const last = recent[0];
-    status.textContent = busy
-      ? "Checking call status…"
-      : error ||
-        (active
-          ? active.date +
-            " · " +
-            active.scope +
-            " · " +
-            active.actions.length +
-            " selected"
-          : (state?.completed
-              ? "Call completed today"
-              : state
-                ? "Ready to call"
-                : "Sign in through Administration to manage calls.") +
-            (last ? " · Showing results for " + last.session_date : ""));
+    status.textContent = error || (active ? active.actions.length+" selected" :
+      state?.completed ? "Call completed today" : state ? "Ready to call" : "");
     const selections = new Map(
       (active?.actions || last?.ot_calls || []).map((c) => [c.employee_id, c]),
     );
@@ -195,6 +181,17 @@
         );
         if (!response.ok) throw Error();
         recent = await response.json();
+        balances = [];
+        if (recent.length) {
+          // Include the last balance before the five-day window for each person.
+          const result = await fetch(SUPABASE_REST_URL +
+            "/employees?select=id,ot_history(employee_id,snapshot_date,ci_ot_hours,painter_ot_hours)" +
+            "&active=eq.true&department=in.(CI,Painter)&ot_history.order=snapshot_date.desc" +
+            "&ot_history.snapshot_date=lte."+recent[0].session_date+"&ot_history.limit="+(HISTORY_DATES+1),
+            {headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+          if (!result.ok) throw Error();
+          balances = (await result.json()).flatMap(emp=>emp.ot_history);
+        }
         historyError = "";
       } catch {
         recent = [];
@@ -211,22 +208,22 @@
     }
   }
   byId("otRetry").onclick = () => refresh(null, true);
-  scope.onchange = draw;
-  start.onclick = () => refresh(() => startOtCall(scope.value));
-  finish.onclick = () => {
+
+  start.onclick = () => refresh(() => startOtCall("Combined"));
+  finish.onclick = async () => {
     const id = state.active.id;
     if (
-      confirm(
+      await ask("Complete Call",
         "Complete this call for " +
           state.active.date +
-          "? This closes the day for all departments.",
+          "? This closes the day for all departments. This cannot be undone.", "✓ Complete Call",
       )
     )
       refresh(() => completeOtCall(id), true);
   };
-  cancel.onclick = () => {
+  cancel.onclick = async () => {
     const id = state.active.id;
-    if (confirm("Cancel this call and discard all pending selections?"))
+    if (await ask("Cancel Call", "Discard all pending selections for "+state.active.date+"? The day will remain available.", "✕ Cancel Call", true))
       refresh(() => cancelOtCall(id));
   };
   window.addEventListener("ot-logout", () => {

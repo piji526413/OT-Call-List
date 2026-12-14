@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -8,15 +9,26 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage({ serviceWorkers: "block" });
-  p.setDefaultTimeout(4000);
+  const worker = (await import("data:text/javascript;base64,"+execFileSync(process.execPath,["tests/hosted/acceptance.mjs"],{maxBuffer:5000000}).toString("base64"))).default;
+  const capture=async name=>{
+    for(const width of [1280,390]){
+      await p.setViewportSize({width,height:width===390?844:900});
+      await p.evaluate(()=>window.scrollTo(0,0));
+      if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) throw Error("Overflow: "+name);
+      if(process.env.SHOTS) await p.screenshot({path:process.env.SHOTS+"/"+width+"-"+name+".png",fullPage:true});
+    }
+  };
+  p.setDefaultTimeout(5000);
   const errors = [];
+  p.on("console", msg=>{if(msg.type()==="error" && !msg.text().includes("503")) errors.push(msg.text())});
   p.on("pageerror", (e) => errors.push(e.message));
   const roster = ["CI", "Painter", "CTA"].map((department, i) => ({
     id: i + 1,
     employee_name: department + " person",
     department,
     seniority_number: i + 1,
-    ci_ot_hours: 0,
+    prep_booth_qualified: i===0,
+    ci_ot_hours: i===0?8:0,
     painter_ot_hours: 0,
   }));
   let list = null,
@@ -24,8 +36,8 @@ try {
   let active = null,
     completed = false,
     failStatus = false;
-  const history = [3, 2, 1].map((i) => ({
-    session_date: "2026-01-0" + i,
+  const history = [3, 2, 1, 0].map((i) => ({
+    session_date: i ? "2026-01-0" + i : "2025-12-22",
     ot_calls: [],
   }));
   await p.route("**/*", async (route) => {
@@ -41,7 +53,8 @@ try {
       });
     }
     if (/^[\w.-]+\.(js|html|css|png|jpg)$/.test(file)) {
-      return route.fulfill({ path: file });
+      const res=await worker.fetch(new Request(req.url()));
+      return route.fulfill({ body: Buffer.from(await res.arrayBuffer()),contentType:res.headers.get("content-type") });
     }
     const send = (json) => route.fulfill({ json });
     if (file === "holiday_catalog") {
@@ -54,10 +67,13 @@ try {
     }
     if (file === "holiday_ot") return send(list?.committed ? [list] : []);
     if (file === "ot_assignment") return send(board ? [board] : []);
+    if (file === "employees" && url.searchParams.has("ot_history.limit"))
+      return send([{id:1,ot_history:[{employee_id:1,snapshot_date:"2026-01-04",ci_ot_hours:16},{employee_id:1,snapshot_date:"2026-01-02",ci_ot_hours:8},{employee_id:1,snapshot_date:"2025-12-01",ci_ot_hours:0}]}]);
     if (file === "employees") return send(roster);
     if (file === "ot_sessions") {
       return send(history.slice(0, Number(url.searchParams.get("limit"))));
     }
+    if (file === "ot-adjustment-history") return send({success:true,records:[],page_size:10});
     if (file === "admin-login") {
       return send({ success: true, token: "a".repeat(64), expires_in: 28800 });
     }
@@ -100,7 +116,7 @@ try {
         if (b.operation === "save" || b.operation === "commit") {
           list.choices = b.choices;
         }
-        if (b.operation !== "read") list.committed = b.operation === "commit";
+        if (b.operation !== "read") {list.committed = b.operation !== "start";list.pending=["save","edit"].includes(b.operation);}
         return send({ success: true, list });
       case "ot-assignment":
         board = b.operation === "clear" ? null : {
@@ -125,6 +141,7 @@ try {
         if (b.operation === "submit") active.actions.push(b);
         break;
       case "ot-call-complete":
+        roster[0].ci_ot_hours=16;
         history.unshift({
           session_date: active.date,
           ot_calls: active.actions,
@@ -149,7 +166,7 @@ try {
     await p.click("nav button:first-child");
     await p.waitForFunction(
       () =>
-        !document.querySelector("#callScope").disabled ||
+        !document.querySelector("#callButton").disabled ||
         !document.querySelector("#cancelButton").disabled,
     );
   };
@@ -183,16 +200,20 @@ try {
   assert.equal(await p.evaluate(() => getAdminToken()), null);
   await p.reload();
   await login();
-  await p.selectOption("#callScope", "CI");
+
   await p.waitForSelector("#callButton:enabled");
-  assert.equal(await color("#callButton"), "rgb(0, 136, 22)");
+  assert.equal(await color("#callButton"), "rgb(8, 115, 68)");
   await p.click("#callButton");
   await p.waitForSelector("#ctaTable select");
   assert.equal(await p.locator("#ctaTable td").count(), 3);
-  assert.equal(await p.locator("#painterTable select").count(), 0);
+  assert.equal(await p.locator("#painterTable select").count(), 1);
   assert(await p.isDisabled("#completeButton"));
-  assert.equal(await color("#cancelButton"), "rgb(184, 50, 50)");
+  assert.equal(await color("#cancelButton"), "rgb(179, 35, 49)");
   await p.click("#cancelButton");
+  await p.click("#decision button:first-child");
+  assert(active);
+  await p.click("#cancelButton");
+  await p.click("#decision button:last-child");
   await p.click("#callButton");
   await p.selectOption("#ciTable select", "P");
   await p.waitForSelector("#ciTable input:enabled");
@@ -214,33 +235,26 @@ try {
   failStatus = false;
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
   await p.waitForSelector("#completeButton:enabled");
-  assert.equal(await color("#completeButton"), "rgb(25, 135, 84)");
+  assert.equal(await color("#completeButton"), "rgb(17, 93, 173)");
   await p.click("#completeButton");
+  await p.keyboard.press("Escape");
+  assert(!completed);
+  await p.click("#completeButton");
+  await p.click("#decision button:last-child");
   await p.waitForSelector("#ciTable .tc-dot.enabled");
   assert(await p.isDisabled("#cancelButton"));
   assert(await p.isDisabled("#callButton"));
   assert.equal(await color("#ciTable .tc-dot.enabled"), "rgb(25, 135, 84)");
+  assert.deepEqual(await p.evaluate(()=>sortEmployees([{hours:16,seniority:1},{hours:8,seniority:3},{hours:8,seniority:2}]).map(e=>e.seniority)),[2,3,1]);
+  assert.equal(await p.locator("#ciTable tr td").nth(2).textContent(),"16");
+  await capture("call");
   await p.click("nav button:nth-child(2)");
-  await p.waitForSelector("#otHistory thead .action-p");
-  assert.deepEqual(
-    await p.evaluate(() =>
-      ["p", "s", "c"].map((a) =>
-        getComputedStyle(
-          document.querySelector("#otHistory thead .action-" + a),
-        ).backgroundColor
-      )
-    ),
-    ["rgb(21, 115, 67)", "rgb(0, 101, 170)", "rgb(182, 37, 37)"],
-  );
-  assert.deepEqual(
-    await p.locator("#otHistory thead tr:last-child th").allTextContents(),
-    ["P", "S", "C", "P", "S", "C", "P", "S", "C"],
-  );
-  assert.equal(await p.locator("#otHistory tbody .action-p").count(), 1);
-  assert.deepEqual(
-    await p.locator("#otHistory th[colspan='3']").allTextContents(),
-    ["2026-01-04", "2026-01-03", "2026-01-02"],
-  );
+  await p.waitForSelector("#otHistory tbody .action-p");
+  assert.equal(await p.locator("#otHistory table").count(),3);
+  assert.deepEqual(await p.locator("#otHistory table").first().locator("th[colspan='2']").allTextContents(),["2026-01-04","2026-01-03","2026-01-02","2026-01-01","2025-12-22"]);
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(5).textContent(),"8");
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(11).textContent(),"0");
+  await capture("history");
   await p.click("nav button:nth-child(3)");
   await p.waitForSelector("#holidaySlot");
   assert.deepEqual(
@@ -253,7 +267,7 @@ try {
   await p.waitForSelector("#holidayList select");
   assert.match(
     await p.textContent("#holidayState"),
-    /Independence Day · 2026-07-03/,
+    /Independence Day · 07\/03\/26/,
   );
   assert.equal(await p.inputValue("#holidaySlot"), "6");
   assert.equal(await p.locator("#holidaySlot option").count(), 11);
@@ -264,17 +278,31 @@ try {
       .first()
       .locator("option")
       .allTextContents(),
-    ["", "P", "S"],
+    ["—", "P", "S"],
   );
   await p.selectOption("#holidayList select", "P");
   await p.click("#holidaySave");
+  await p.waitForSelector("#holidayState .pending");
   await p.click("#holidayCommit");
+  await p.click("#decision button:first-child");
+  assert(list.pending);
+  await p.click("#holidayCommit");
+  await p.click("#decision button:last-child");
   await p.waitForSelector("#holidayEdit");
+  await p.click("#holidayStart button");
+  await p.click("#decision button:first-child");
+  assert(list.committed);
   await p.click("#holidayEdit");
+  await p.click("#decision button:first-child");
+  assert(!list.pending);
+  await p.click("#holidayEdit");
+  await p.click("#decision button:last-child");
   await p.waitForSelector("#holidaySave");
   await p.selectOption("#holidayList select", "S");
   await p.click("#holidayCommit");
+  await p.click("#decision button:last-child");
   await p.waitForSelector("#holidayEdit");
+  await capture("holiday");
   await p.click("nav button:nth-child(4)");
   const message = "<b>Track 1 & 2</b>";
   await p.fill("#assignmentText", message);
@@ -295,22 +323,89 @@ try {
     () =>
       document.querySelector("#assignmentMessage").textContent === "Next shift",
   );
+  await capture("assignment");
   await p.click("#assignmentClear");
+  await p.click("#decision button:first-child");
+  assert.equal(board.message,"Next shift");
+  await p.click("#assignmentClear");
+  await p.click("#decision button:last-child");
   await p.waitForFunction(
     () =>
       document.querySelector("#assignmentMessage").textContent ===
         "No current assignment.",
   );
   await p.click("nav button:last-child");
+  await capture("dashboard");
+  await p.click("#manageEmployeesButton");
+  await p.waitForSelector("#manageCITable button");
+  await capture("employees");
+  const cancelDialog=async name=>{
+    await p.waitForSelector("#decision[open]");
+    await capture(name);
+    await p.click("#decision button:first-child");
+  };
+  await p.click("#manageCITable .manage-remove-button");
+  await cancelDialog("remove");
+  await p.click("#manageCITable .manage-edit-button");
+  await p.waitForSelector("#editEmployeeName");
+  await capture("edit");
+  await p.click("#cancelEditEmployeeButton");
+  await p.click("#addEmployeeButton");
+  await p.waitForSelector("#addEmployeeName");
+  assert(await p.isDisabled("#submitAddEmployeeButton"));
+  await capture("add");
+  await p.fill("#addEmployeeName","Synthetic");
+  await p.fill("#addEmployeeSeniority","9");
+  await p.selectOption("#addEmployeeDepartment","CTA");
+  assert(await p.isHidden("#addEmployeePrepField"));
+  assert(await p.isEnabled("#submitAddEmployeeButton"));
+  await p.click("#cancelAddEmployeeButton");
+  await p.click("#backToAdminButton");
+  await p.click("#adjustOTHoursButton");
+  await p.selectOption("#adjustOtEmployee","1");
+  await p.fill("#adjustOtAmount","-17");
+  assert(await p.isDisabled("#submitAdjustOtHoursButton"));
+  await p.fill("#adjustOtAmount","8");
+  assert.equal(await p.inputValue("#adjustOtNewHours"),"24");
+  await capture("adjust");
+  await p.click("#submitAdjustOtHoursButton");
+  await cancelDialog("adjust-confirm");
+  await p.click("#cancelAdjustOtHoursButton");
+  await p.click("#newJobPickButton");
+  await p.selectOption("#newJobPickDepartment","Painter");
+  await p.fill("#newJobPickPin","123456");
+  await capture("job-pick");
+  await p.click("#submitNewJobPickButton");
+  await cancelDialog("reset");
+  await p.click("#cancelNewJobPickButton");
+  await p.click("#changeAdminPinButton");
+  await p.fill("#changeAdminCurrentPin","123456");
+  await p.fill("#changeAdminNewPin","123");
+  await p.fill("#changeAdminConfirmPin","123");
+  assert(await p.isDisabled("#submitChangeAdminPinButton"));
+  await p.fill("#changeAdminNewPin","45678");
+  await p.fill("#changeAdminConfirmPin","45678");
+  await capture("pin");
+  await p.click("#submitChangeAdminPinButton");
+  await cancelDialog("pin-confirm");
+  await p.click("#cancelChangeAdminPinButton");
   await p.click("#adminLogoutButton");
   await p.waitForSelector("#adminPin");
+  await capture("login");
   assert.equal(await p.evaluate(() => getAdminToken()), null);
   await p.click("nav button:nth-child(3)");
   await p.waitForSelector("#holidayList td");
+  await capture("holiday-public");
+  await p.click("#holidayManage");
+  await p.click("#adminLoginCancel");
   assert(await p.isHidden("#holidayStart"));
   assert(await p.isHidden("#holidayEdit"));
   await p.click("nav button:nth-child(4)");
   assert(await p.isHidden("#assignmentForm"));
+  await p.click("#assignmentManage");
+  await p.fill("#adminPin","123456");
+  await p.click("#adminLoginButton");
+  await p.waitForSelector("#assignmentForm");
   assert.deepEqual(errors, []);
   console.log("Isolated browser checks passed");
 } finally {

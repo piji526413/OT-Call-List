@@ -3,8 +3,8 @@
   const visible = (id) => el(id).classList.contains("active");
   const stamp = (value) =>
     new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "long",
+      dateStyle: "short",
+      timeStyle: "short",
       timeZone: "America/New_York",
     }).format(new Date(value));
   async function read(query) {
@@ -24,8 +24,10 @@
     holidayBusy = false,
     holidayGeneration = 0;
   function drawList() {
+    const final = list?.committed && !list?.pending;
     const admin = !!getAdminToken(),
-      draft = admin && list && !list.committed;
+      draft = admin && list && !final;
+    el("holidayManage").hidden = admin;
     el("holidayStart").hidden = !admin || names.length !== holidayCount;
     el("holidaySlot").replaceChildren(
       ...names.map((h) => new Option(h.name, h.slot)),
@@ -36,44 +38,51 @@
     }
     el("holidayActions").hidden = !admin || !list;
     el("holidaySave").hidden = el("holidayCommit").hidden = !draft;
-    el("holidayEdit").hidden = !list?.committed;
+    el("holidayEdit").hidden = !final;
     const area = el("holidayList");
     area.replaceChildren();
     el("holidayState").textContent = list
       ? [
           names.find((h) => h.slot === list.slot)?.name,
-          list.work_date,
-          list.committed ? "Committed" : "Draft",
+          list.work_date.slice(5).replace("-", "/")+"/"+list.work_date.slice(2,4),
+
           "Updated " + stamp(list.updated_at),
         ].join(" · ")
       : "No published holiday list.";
     if (!list) return;
+    const badge=document.createElement("strong");
+    badge.className=final ? "final" : "pending";
+    badge.textContent=final ? "Final" : "Pending";
+    el("holidayState").append(" ",badge);
+    if (!list.committed) el("holidayNotice").textContent="Only visible to stewards until published.";
     const intro = document.createElement("p");
     intro.textContent =
-      "P = Pay · S = Save · Blank = Not working. Regular OT hours are unchanged.";
+      "P = Pay · S = Save · — = Not working. Regular OT hours are unchanged.";
+    for (const [i,dept] of ["CI","Painter","CTA"].entries()) {
     const table = document.createElement("table");
     const header = table.createTHead().insertRow();
-    for (const label of ["Department", "Employee", "Holiday OT"]) {
+    for (const label of ["Name", "Holiday OT"]) {
       const th = document.createElement("th");
       th.textContent = label;
       header.append(th);
     }
     const body = table.createTBody();
-    for (const emp of people) {
+    for (const emp of people.filter(e=>e.department===dept)) {
       const r = body.insertRow(),
         choice = list.choices[emp.id] || "";
       r.append(
-        createCell(emp.department),
+
         createCell(emp.name, "employee-name"),
       );
       const cell = r.insertCell();
       if (!draft) {
-        cell.textContent = choice;
+        cell.textContent = choice || "—";
+        cell.className = "choice-"+choice;
         continue;
       }
       const select = document.createElement("select");
       select.setAttribute("aria-label", "Holiday OT for " + emp.name);
-      for (const value of ["", "P", "S"]) select.add(new Option(value, value));
+      for (const value of ["", "P", "S"]) select.add(new Option(value || "—", value));
       select.value = choice;
       select.onchange = () => {
         if (select.value) list.choices[emp.id] = select.value;
@@ -83,7 +92,9 @@
       };
       cell.append(select);
     }
-    area.append(intro, table);
+    area.append(departmentHeading(i),table);
+    }
+    area.append(intro);
   }
   async function holiday(operation = "read") {
     if (holidayBusy) return;
@@ -131,33 +142,18 @@
       el("holiday").inert = false;
     }
   }
-  el("holidayStart").onsubmit = (e) => {
+  el("holidayManage").onclick = el("assignmentManage").onclick = stewardLogin;
+  el("holidayStart").onsubmit = async e => {
     e.preventDefault();
-    if (
-      !list ||
-      confirm(
-        "Replace the current list and all selections? There is no history.",
-      )
-    )
-      holiday("start");
+    if (!list || await ask("Replace Holiday List","Replace the current list and all selections with an empty Pending list for "+el("holidaySlot").selectedOptions[0].text+"? There is no history.","Replace List",true)) holiday("start");
   };
   el("holidaySave").onclick = () => holiday("save");
-  el("holidayCommit").onclick = () => {
-    if (confirm("Publish this holiday list?")) holiday("commit");
+  el("holidayCommit").onclick = async () => {
+    if (await ask("Finalize Holiday List","Mark the list for "+list.work_date+" as Final?","✓ Finalize List")) holiday("commit");
   };
-  el("holidayEdit").onclick = () => {
-    if (confirm("Withdraw the published list until recommitted?"))
-      holiday("edit");
+  el("holidayEdit").onclick = async () => {
+    if (await ask("Edit Holiday OT","Return the list for "+list.work_date+" to Pending?","✎ Edit List")) holiday("edit");
   };
-  el("holidayRefresh").onclick = () => {
-    if (!dirty || confirm("Discard unsaved changes?")) holiday();
-  };
-  window.addEventListener("beforeunload", (e) => {
-    if (dirty) {
-      e.preventDefault();
-      e.returnValue = true;
-    }
-  });
   let current = null,
     timer,
     generation = 0,
@@ -165,13 +161,15 @@
     saving = false;
   function showBoard(row) {
     clearTimeout(timer);
+    el("assignmentDate").textContent=el("currentDate").textContent;
+    el("assignmentManage").hidden=!!getAdminToken();
     current = row && Date.parse(row.expires_at) > Date.now() ? row : null;
+    el("published").hidden=!current;
     el("assignmentMessage").textContent =
       current?.message || "No current assignment.";
     el("assignmentTime").textContent = current
       ? "Updated " +
-        stamp(current.updated_at) +
-        " · Visible until midnight New York time"
+        stamp(current.updated_at)
       : "";
     el("assignmentForm").hidden = !getAdminToken();
     if (!typing) el("assignmentText").value = current?.message || "";
@@ -223,8 +221,8 @@
       el("assignmentNotice").textContent =
         "Enter a message or use Clear message.";
   };
-  el("assignmentClear").onclick = () => {
-    if (confirm("Clear the public message?")) assignment("clear");
+  el("assignmentClear").onclick = async () => {
+    if (await ask("Clear Assignment","Remove the published assignment for everyone?", "✕ Clear Message",true)) assignment("clear");
   };
   function refresh() {
     if (visible("holiday") && !dirty) holiday();

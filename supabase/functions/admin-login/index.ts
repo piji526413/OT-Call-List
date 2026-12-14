@@ -107,7 +107,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     );
   }
 
-  if (typeof pin !== "string" || !/^\d{4}$/.test(pin)) {
+  if (typeof pin !== "string" || !/^\d{4,72}$/.test(pin)) {
     return respond(
       { error: "Invalid PIN format" },
       400,

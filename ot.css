@@ -2,7 +2,6 @@
   flex-wrap: wrap;
   align-items: center;
 }
-#callScope,
 #callList td select {
   border: 1px solid #8ca5bc;
   border-radius: 6px;
@@ -170,7 +169,6 @@ nav {
   body input:not([type="checkbox"]):not([type="radio"]),
   body select,
   body textarea,
-  #callScope,
   #callList td select,
   .board-page select {
     font-size: 16px;
@@ -261,11 +259,10 @@ tbody tr:hover td {background:#d1ebdf}
 td.employee-name {font-weight:600;overflow-wrap:anywhere}
 #callList .name-column,#callList .cta-name,#callList .employee-name {text-align:left;padding-left:2%}
 #callList .cta-name {width:70%}
-#callList td select,#callScope,.board-page select,.board-page input,.board-page textarea {border-color:#59947f;color:#103c2a}
+#callList td select,.board-page select,.board-page input,.board-page textarea {border-color:#59947f;color:#103c2a}
 #callList td select {width:88%;max-width:180px;padding:4px}
 .call-controls {margin:18px 0 0;gap:12px}
 .call-controls>* {flex:1;min-width:0;border-radius:10px;font-size:clamp(15px,1.45vw,22px);height:54px}
-#callScope {font-size:clamp(14px,1.15vw,19px);background:white;border:1px solid var(--rule)}
 .main-button {display:flex;align-items:center;justify-content:center;gap:9px;padding:6px;background-image:linear-gradient(#ffffff14,#0001);box-shadow:0 2px 3px #003a2122}
 .main-button:disabled {background:linear-gradient(#d6d9d9,#c2c8c8);color:#555e5a;box-shadow:none}
 .footnote {background:#f3f9f6;border:1px solid #cce4d9;color:#133727;text-align:center;margin-top:14px;padding:12px}
@@ -314,7 +311,6 @@ footer {margin-top:12px; background:var(--forest)}
  #callList .cta-name {width:59%}
  #callList td select {width:100%;padding:0}
  .call-controls {gap:5px;margin-top:10px}
- #callScope {flex:1 0 100%;height:44px;font-size:16px}
  .main-button {font-size:12px;height:46px;padding:4px;gap:4px}
  .main-button .symbol {width:15px}
  .legend {gap:7px 12px}
@@ -323,4 +319,84 @@ footer {margin-top:12px; background:var(--forest)}
  .ranking-note {font-size:11px}
  #holidayList table {min-width:0}
  th,td {font-size:13px;padding:6px 4px}
+}
+
+/* Local 100 controls and department tables */
+[hidden]{display:none!important}
+:root {--green:#087344;--red:#b32331;--blue:#115dad;--gray:#53635f}
+.page-heading,.employee-form-heading,.manage-employees-heading,.board-page,#otHistory p,#adminLoginForm label,.adjustment-history-section h3 {text-align:center!important;color:#06432c}
+#callList .call-heading{grid-template-columns:1fr;justify-items:center}
+#callList .call-heading>*{grid-column:1;justify-self:center}
+.status-message:empty{display:none}
+body :is(table th,table td){text-align:center!important;vertical-align:middle;padding-inline:5px!important}
+body table thead th{background:#bce3d3!important;color:#063724!important}
+body table tbody tr:nth-child(even) td:not([class^="action-"]){background:#edf8f2}
+body table tbody tr:nth-child(odd) td:not([class^="action-"]){background:white}
+.history-scroll,.adjustment-history-section,.manage-employees-page{overflow-x:auto}
+.history-scroll{margin-bottom:16px}
+#otHistory .employee-name,#otHistory .history-name{position:sticky;left:0;z-index:1;box-shadow:2px 0 #94c0ae}
+#otHistory th,#otHistory td{padding:10px}
+#holidayList .section-title{margin-top:14px;border-radius:8px 8px 0 0}
+#holidayList table{margin:0;table-layout:fixed}
+#holidayList select{width:84px}
+.yes,.choice-P{color:var(--green);font-weight:bold}
+.no{color:#606969}
+.choice-S{color:var(--blue);font-weight:bold}
+#assignment{max-width:none}
+#assignmentMessage,#assignmentText{font-size:clamp(19px,2vw,26px);color:#122e22;text-align:left;min-height:9em;resize:vertical;field-sizing:content}
+#assignmentTime,#assignmentDate,#holidayState{font-weight:600}
+#published,.final,.pending{display:inline-block;border-radius:18px;padding:5px 12px;background:#d5f3e3;color:#056437;font-size:14px}
+.pending{background:#ffebba;color:#824400}
+body :is(label,input,textarea,select,option,legend){text-align:left!important}
+body select,body select option{color:#06432c!important;background:white!important;border:1px solid #80ae97!important;border-radius:7px}
+body select option:checked{background:#075538!important;color:white!important}
+body select option:not(:checked):hover{background:#cef2dc!important}
+optgroup{color:#07452e;font-weight:800;background:#def1e6}
+body :is(input,textarea,select):focus{border-color:#108350!important;outline:3px solid #15995755!important}
+.admin-menu-icon,.admin-menu-arrow,.admin-menu-title,.admin-auth-status{color:#065135!important}
+.admin-menu-button{border-color:#acd6c2!important}
+.admin-menu-button:hover{background:#e9f8ef!important}
+.employee-form-page .preview-notice{background:#fff4cc;color:#633f00;border:1px solid #efcd72}
+body :is(.employee-form-buttons,.admin-login-buttons,.manage-employees-toolbar,dialog form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body :is(.employee-form-buttons,.admin-login-buttons,.manage-employees-toolbar,dialog form) button{width:100%;min-width:0;height:54px;margin:0;padding:4px}
+body :is(.employee-form-buttons button,.admin-login-buttons button,.manage-employees-toolbar button,.adjustment-history-pagination button,dialog button,#callButton){background:var(--green)!important;color:white!important;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+body :is(#adminLoginCancel,#adminLogoutButton,#cancelButton,#assignmentClear,#submitNewJobPickButton,.manage-employees-table .manage-remove-button,dialog:not(.danger) button:first-child,dialog.danger button:last-child,.employee-form-buttons .employee-form-cancel-button){background:var(--red)!important;color:white!important}
+body :is(#cancelNewJobPickButton,dialog.danger button:first-child){background:var(--gray)!important}
+body :is(#completeButton,.manage-edit-button){background:var(--blue)!important;color:white!important}
+body button:disabled{opacity:.49!important;cursor:default!important}
+.manage-employees-table button{border-radius:7px;width:108px;height:40px;margin:3px;padding:3px;border:0;font-weight:bold}
+.adjustment-history-pagination button{width:105px;height:42px}
+.employee-form-buttons button[type=button]:before,#adminLoginCancel:before{content:"✕ "}
+#adminLoginButton:before,#submitAdjustOtHoursButton:before,#submitEditEmployeeButton:before{content:"✓ "}
+#submitAddEmployeeButton:before{content:"＋ "}
+#submitChangeAdminPinButton:before{content:"🔒 "}
+#submitNewJobPickButton:before{content:"⚠ "}
+.board-page button{width:min(185px,44%);height:54px;margin:4px 1%;padding:4px}
+dialog{box-sizing:border-box;width:min(450px,94vw);padding:22px;border:1px solid #9ccdb4;border-radius:16px;color:#073a25;box-shadow:0 18px 60px #00251744}
+dialog::backdrop{background:#00201699}
+dialog h2{text-align:center;margin:0 0 15px}
+dialog p{white-space:pre-line;line-height:1.5;overflow-wrap:anywhere}
+#signIn .admin-login-container{padding:0;margin:auto}
+#signIn .admin-login-card{box-shadow:none;border:none;padding:4px}
+@media(max-width:600px){
+ .manage-employees-table button{width:83px;font-size:12px}
+ .manage-employees-table,.adjustment-history-table{min-width:0!important;table-layout:auto}
+ .manage-employees-table td,.adjustment-history-table td{overflow-wrap:anywhere;font-size:12px}
+ .employee-form,.manage-employees-page{padding:8px!important}
+ #callList td select{height:34px;font-size:14px}
+ .board-page button{font-size:13px}
+}
+#holidayActions{position:static}
+.manage-department h3{padding:0}
+.manage-employees-table th:first-child{white-space:nowrap}
+.manage-employees-table td:last-child{width:244px}
+.manage-employees-table td:nth-child(2){overflow-wrap:anywhere}
+#otHistory th[scope=colgroup]{border-bottom:1px solid #84b59e}
+#holidayList select:has(option[value=P]:checked){color:var(--green)!important}
+#holidayList select:has(option[value=S]:checked){color:var(--blue)!important}
+@media(max-width:650px){
+ .manage-employees-table td:last-child{width:95px}
+ .manage-employees-table th{font-size:12px}
+ .manage-employees-table button{display:block;margin:4px auto}
+ #otHistory td.employee-name{max-width:34vw;white-space:normal}
 }

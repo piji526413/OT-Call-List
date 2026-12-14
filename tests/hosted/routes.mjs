@@ -35,6 +35,7 @@ export const actions = new Set([
 export const tables = new Set([
   "employees",
   "ot_sessions",
+  "ot_history",
   "holiday_catalog",
   "holiday_ot",
   "ot_assignment",
