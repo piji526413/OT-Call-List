@@ -82,11 +82,13 @@
     start.disabled = !ready || !!active || state.completed;
     cancel.disabled = !ready || !active;
     finish.disabled = cancel.disabled || !active?.actions.length;
-    const last = recent[0];
+    // History spans multiple dates. Only today's completed call belongs on Home.
+    const today = nyDate();
+    const completedToday = recent.find(call => call.session_date === today);
     status.textContent = error || (active ? active.actions.length+" selected" :
       state?.completed ? "Call completed today" : state ? "Ready to call" : "");
     const selections = new Map(
-      (active?.actions || last?.ot_calls || []).map((c) => [c.employee_id, c]),
+      (active?.actions || completedToday?.ot_calls || []).map((c) => [c.employee_id, c]),
     );
     const roster = new Map(
       Object.values(employees)
@@ -224,7 +226,7 @@
   cancel.onclick = async () => {
     const id = state.active.id;
     if (await ask("Cancel Call", "Discard all pending selections for "+state.active.date+"? The day will remain available.", "✕ Cancel Call", true))
-      refresh(() => cancelOtCall(id));
+      refresh(() => cancelOtCall(id), true);
   };
   window.addEventListener("ot-logout", () => {
     state = null;
@@ -240,15 +242,22 @@
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) refresh(null, true);
   });
+  function checkDay() {
+    const today = nyDate();
+    if (day === today) return false;
+    day = today;
+    // Keep any unfinished session intact. The status endpoint owns its date.
+    // A busy refresh queues a full reload, so clear stale badges immediately.
+    if (busy) draw();
+    refresh(null, true);
+    return true;
+  }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && getAdminToken()) refresh(null, true);
+    if (!document.hidden && !checkDay() && getAdminToken()) refresh(null, true);
   });
   setInterval(() => {
     if (state) getAdminToken();
-    if (day !== nyDate()) {
-      day = nyDate();
-      refresh();
-    }
+    checkDay();
   }, 1000);
   refresh();
 })();

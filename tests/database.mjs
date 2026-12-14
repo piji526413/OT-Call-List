@@ -77,6 +77,7 @@ try {
   assert.equal(pending.length, 3);
   assert.equal(pending.find((a) => a.employee_id === 1).tour_change, true);
   await complete(id);
+  assert.equal((await rpc("ot_call_status")).completed, false);
   assert.equal(
     await first("select count(*) from ot_history where employee_id=4"),
     0,
@@ -134,6 +135,7 @@ try {
   );
   await save(id, 2, "S");
   await complete(id);
+  assert.equal((await rpc("ot_call_status")).completed, true);
   for (const scope of ["CI", "Painter", "Combined"])
     await assert.rejects(start(scope), /completed today/);
   await assert.rejects(

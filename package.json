@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/database.mjs && node tests/corrections.mjs && node tests/browser.mjs && node tests/hosted/acceptance-test.mjs"
+    "test": "node tests/database.mjs && node tests/corrections.mjs && node tests/browser.mjs && node tests/rollover.mjs && node tests/hosted/acceptance-test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",

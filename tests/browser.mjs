@@ -9,6 +9,8 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage({ serviceWorkers: "block" });
+  // The completed session fixture is dated January 4 in New York.
+  await p.clock.install({ time: new Date("2026-01-04T17:00:00Z") });
   const worker = (await import("data:text/javascript;base64,"+execFileSync(process.execPath,["tests/hosted/acceptance.mjs"],{maxBuffer:5000000}).toString("base64"))).default;
   const capture=async name=>{
     for(const width of [1280,390]){
@@ -122,7 +124,7 @@ try {
         board = b.operation === "clear" ? null : {
           message: b.message,
           updated_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 1200).toISOString(),
+          expires_at: new Date((await p.evaluate(() => Date.now())) + 1200).toISOString(),
         };
         return send({ success: true, board });
 
