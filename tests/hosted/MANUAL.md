@@ -1,5 +1,19 @@
 # OTCS staging browser walkthrough
 
+## Owner walkthrough on Safari
+
+1. On the iMac, sign in with the owner ChatGPT account and open the [private preview](https://otcs-staging-acceptance.funsquid8192.chatgpt.site). Use the same account on iPhone Safari. No local installation is required. Confirm the yellow OTCS-STAGING banner and synthetic names before testing. Stop if either is missing. If Catalina cannot complete sign-in, try the iPhone. Never bypass certificate warnings.
+2. Open the [OTCS-Staging SQL editor](https://supabase.com/dashboard/project/mssoduthknkzaxizzptm/sql/new) as project owner. Verify the project reference, then run only the statement below once. It rotates the staging PIN and signs out existing test sessions. Keep the returned four digits private. Do not share a screenshot.
+
+```sql
+select ot_private.issue_acceptance_pin();
+```
+
+3. In the preview select Administration, enter the PIN and sign in. Use the same PIN on both devices. Check public pages before login and after logout. Test call cancellation and recovery before completion. Only one regular completion is possible per New York day across both devices. Test with synthetic names only. Check the roster, T/C, history, holiday draft and commit, and publish and clear a test assignment. Check portrait and landscape. Avoid changing the PIN until both devices have been tested.
+4. Log out on both devices. Report device, Safari version, page and symptom without credentials.
+
+## Optional local fallback
+
 Use an approved workstation with Node.js 22 or later and HTTPS access to the following project only.
 
 - Project [OTCS-Staging](https://supabase.com/dashboard/project/mssoduthknkzaxizzptm)

@@ -33,37 +33,45 @@ try {
       url = new URL(req.url()),
       file = url.pathname.split("/").pop();
     if (url.host !== "test.invalid") return route.abort();
-    if (file === "supabase-config.js")
+    if (file === "supabase-config.js") {
       return route.fulfill({
         contentType: "text/javascript",
-        body: 'const SUPABASE_REST_URL="/rest",SUPABASE_FUNCTIONS_URL="/functions",SUPABASE_PUBLISHABLE_KEY="fake"',
+        body:
+          'const SUPABASE_REST_URL="/rest",SUPABASE_FUNCTIONS_URL="/functions",SUPABASE_PUBLISHABLE_KEY="fake"',
       });
-    if (/^[\w.-]+\.(js|html|css|png|jpg)$/.test(file))
+    }
+    if (/^[\w.-]+\.(js|html|css|png|jpg)$/.test(file)) {
       return route.fulfill({ path: file });
+    }
     const send = (json) => route.fulfill({ json });
-    if (file === "holiday_catalog")
+    if (file === "holiday_catalog") {
       return send(
         holidays.map((name, i) => ({
           slot: i + 1,
           name,
         })),
       );
+    }
     if (file === "holiday_ot") return send(list?.committed ? [list] : []);
     if (file === "ot_assignment") return send(board ? [board] : []);
     if (file === "employees") return send(roster);
-    if (file === "ot_sessions")
+    if (file === "ot_sessions") {
       return send(history.slice(0, Number(url.searchParams.get("limit"))));
-    if (file === "admin-login")
+    }
+    if (file === "admin-login") {
       return send({ success: true, token: "a".repeat(64), expires_in: 28800 });
+    }
     if (file === "admin-logout") return send({ success: true });
     if (file === "admin-validate") return send({ valid: true });
     if (
       file === "admin-change-pin" &&
       req.postDataJSON().token === "a".repeat(64)
-    )
+    ) {
       return send({ success: true });
-    if (req.headers().authorization !== "Bearer " + "a".repeat(64))
+    }
+    if (req.headers().authorization !== "Bearer " + "a".repeat(64)) {
       return route.abort();
+    }
     const b = req.postDataJSON() || {};
     if (
       [
@@ -74,11 +82,12 @@ try {
         "ot-adjustment-history",
         "ot-new-job-pick",
       ].includes(file)
-    )
+    ) {
       return send({ success: true });
+    }
     switch (file) {
       case "ot-holiday":
-        if (b.operation === "start")
+        if (b.operation === "start") {
           list = {
             slot: b.slot,
             work_date: b.date,
@@ -87,24 +96,24 @@ try {
             committed: false,
             choices: {},
           };
-        if (b.operation === "save" || b.operation === "commit")
+        }
+        if (b.operation === "save" || b.operation === "commit") {
           list.choices = b.choices;
+        }
         if (b.operation !== "read") list.committed = b.operation === "commit";
         return send({ success: true, list });
       case "ot-assignment":
-        board =
-          b.operation === "clear"
-            ? null
-            : {
-                message: b.message,
-                updated_at: new Date().toISOString(),
-                expires_at: new Date(Date.now() + 1200).toISOString(),
-              };
+        board = b.operation === "clear" ? null : {
+          message: b.message,
+          updated_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 1200).toISOString(),
+        };
         return send({ success: true, board });
 
       case "ot-call-status":
-        if (failStatus)
+        if (failStatus) {
           return route.fulfill({ status: 503, json: { error: "Offline" } });
+        }
         return send({ success: true, active, completed });
       case "ot-call-start":
         active = { id: 7, scope: b.scope, date: "2026-01-04", actions: [] };
@@ -147,6 +156,20 @@ try {
   await p.goto("https://test.invalid/index.html");
   assert(await p.isDisabled("#cancelButton"));
   await login();
+  const title = "Local 100 Work Equipment Overtime Call System (OTCS)";
+  assert.equal(await p.title(), title);
+  assert.equal(await p.textContent("header h1"), title);
+  assert(await p.locator("header img").evaluate((img) => img.naturalWidth > 0));
+  const color = (selector) =>
+    p.locator(selector).first().evaluate((el) =>
+      getComputedStyle(el).backgroundColor
+    );
+  assert.deepEqual(
+    await p.locator("#ciTable,#painterTable,#ctaTable").evaluateAll((rows) =>
+      rows.map((r) => r.id)
+    ),
+    ["ciTable", "painterTable", "ctaTable"],
+  );
   // Browser client contracts only. All requests are intercepted above.
   await p.evaluate(async () => {
     await addEmployee("Synthetic", 4, "CI", false);
@@ -161,11 +184,14 @@ try {
   await p.reload();
   await login();
   await p.selectOption("#callScope", "CI");
+  await p.waitForSelector("#callButton:enabled");
+  assert.equal(await color("#callButton"), "rgb(0, 114, 188)");
   await p.click("#callButton");
   await p.waitForSelector("#ctaTable select");
   assert.equal(await p.locator("#ctaTable td").count(), 3);
   assert.equal(await p.locator("#painterTable select").count(), 0);
   assert(await p.isDisabled("#completeButton"));
+  assert.equal(await color("#cancelButton"), "rgb(184, 50, 50)");
   await p.click("#cancelButton");
   await p.click("#callButton");
   await p.selectOption("#ciTable select", "P");
@@ -188,11 +214,24 @@ try {
   failStatus = false;
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
   await p.waitForSelector("#completeButton:enabled");
+  assert.equal(await color("#completeButton"), "rgb(25, 135, 84)");
   await p.click("#completeButton");
   await p.waitForSelector("#ciTable .tc-dot.enabled");
   assert(await p.isDisabled("#cancelButton"));
   assert(await p.isDisabled("#callButton"));
+  assert.equal(await color("#ciTable .tc-dot.enabled"), "rgb(25, 135, 84)");
   await p.click("nav button:nth-child(2)");
+  await p.waitForSelector("#otHistory thead .action-p");
+  assert.deepEqual(
+    await p.evaluate(() =>
+      ["p", "s", "c"].map((a) =>
+        getComputedStyle(
+          document.querySelector("#otHistory thead .action-" + a),
+        ).backgroundColor
+      )
+    ),
+    ["rgb(21, 115, 67)", "rgb(0, 101, 170)", "rgb(182, 37, 37)"],
+  );
   assert.deepEqual(
     await p.locator("#otHistory thead tr:last-child th").allTextContents(),
     ["P", "S", "C", "P", "S", "C", "P", "S", "C"],
@@ -201,14 +240,6 @@ try {
   assert.deepEqual(
     await p.locator("#otHistory th[colspan='3']").allTextContents(),
     ["2026-01-04", "2026-01-03", "2026-01-02"],
-  );
-  assert.deepEqual(
-    await p
-      .locator("#otHistory thead tr:last-child th")
-      .evaluateAll((cells) =>
-        cells.slice(0, 3).map((el) => getComputedStyle(el).backgroundColor),
-      ),
-    ["rgb(21, 115, 67)", "rgb(0, 101, 170)", "rgb(182, 37, 37)"],
   );
   await p.click("nav button:nth-child(3)");
   await p.waitForSelector("#holidaySlot");
@@ -256,7 +287,7 @@ try {
   await p.waitForFunction(
     () =>
       document.querySelector("#assignmentMessage").textContent ===
-      "No current assignment.",
+        "No current assignment.",
   );
   await p.fill("#assignmentText", "Next shift");
   await p.click("#assignmentForm button");
@@ -268,7 +299,7 @@ try {
   await p.waitForFunction(
     () =>
       document.querySelector("#assignmentMessage").textContent ===
-      "No current assignment.",
+        "No current assignment.",
   );
   await p.click("nav button:last-child");
   await p.click("#adminLogoutButton");

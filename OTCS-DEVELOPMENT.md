@@ -1,5 +1,7 @@
 # Local 100 Work Equipment Overtime Call System (OTCS)
 
+See the [December 14 security checkpoint](tests/hosted/SECURITY.md) for the updated admin implementation, gateway findings and private acceptance preview.
+
 Development snapshot for `ot-call-integration` at base `06a2122`, December 13, 2026. The website URL and existing administrative endpoints are unchanged. No deployment or production writes.
 
 ## Implementation

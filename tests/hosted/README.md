@@ -1,5 +1,7 @@
 # OTCS hosted staging verification
 
+See the [December 14 security checkpoint](SECURITY.md) for the updated admin implementation, gateway findings and private acceptance preview.
+
 On December 13, 2026 the Supabase plugin quoted $0 per month for one new Free project in the existing organization. OTCS-Staging is mssoduthknkzaxizzptm in us-east-1. The organization remained on Free after creation. These support files are for this disposable staging environment only. Keep them outside automatic release migrations.
 
 ## Provisioning record

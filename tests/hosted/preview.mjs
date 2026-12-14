@@ -10,47 +10,7 @@ if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key || "")) {
     "Set OTCS_STAGING_PUBLISHABLE_KEY to the staging publishable key.",
   );
 }
-const files = new Set([
-  "index.html",
-  "admin-login.css",
-  "ot.css",
-  "mta-logo.png",
-  "employee-data.js",
-  "admin-auth.js",
-  "employee-admin.js",
-  "new-job-pick.js",
-  "ot-hours-adjust.js",
-  "admin-change-pin.js",
-  "ot-call.js",
-  "ot-ui.js",
-  "boards.js",
-]);
-const actions = new Set([
-  "admin-login",
-  "admin-logout",
-  "admin-validate",
-  "admin-change-pin",
-  "employee-add",
-  "employee-edit",
-  "employee-remove",
-  "ot-new-job-pick",
-  "ot-hours-adjust",
-  "ot-adjustment-history",
-  "ot-call-start",
-  "ot-call-action",
-  "ot-call-status",
-  "ot-call-cancel",
-  "ot-call-complete",
-  "ot-holiday",
-  "ot-assignment",
-]);
-const tables = new Set([
-  "employees",
-  "ot_sessions",
-  "holiday_catalog",
-  "holiday_ot",
-  "ot_assignment",
-]);
+import { files, actions, tables } from "./routes.mjs";
 createServer(async (req, res) => {
   const finish = (code, data = "", type = "text/plain") => {
     if (res.writableEnded) return;
