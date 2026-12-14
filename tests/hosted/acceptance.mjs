@@ -1,13 +1,10 @@
 // Emit the owner-private Worker to stdout. Never bundle the production configuration.
-import { actions, files, tables } from "./routes.mjs";
+import { files } from "./routes.mjs";
 import { readFile } from "node:fs/promises";
 const assets = {};
 for (const file of files) {
   const bytes = await readFile(new URL("../../" + file, import.meta.url));
   let value = bytes.toString();
-  if (file.endsWith(".js")) {
-    value = value.replaceAll('"Authorization"', '"X-OTCS-Session"');
-  }
   if (file === "index.html") {
     value = value.replace(
       "<body>",
@@ -20,8 +17,6 @@ for (const file of files) {
   ) throw Error(file);
   assets[file] = value;
 }
-assets["supabase-config.js"] =
-  'const SUPABASE_REST_URL="/rest/v1",SUPABASE_FUNCTIONS_URL="/functions/v1",SUPABASE_PUBLISHABLE_KEY="preview";';
 async function handle(req, env) {
   const u = new URL(req.url), file = u.pathname.slice(1) || "index.html";
   function reply(status, body = null, type = "application/json") {
@@ -33,9 +28,19 @@ async function handle(req, env) {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
         "Content-Security-Policy":
-          "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+          "default-src 'self'; connect-src https://mssoduthknkzaxizzptm.supabase.co; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
       },
     });
+  }
+  if (req.method === "GET" && file === "supabase-config.js") {
+    // Only the browser-safe staging publishable key may leave the runtime.
+    const key = env.OTCS_STAGING_PUBLISHABLE_KEY;
+    if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key ?? "")) return reply(503);
+    const base = "https://mssoduthknkzaxizzptm.supabase.co";
+    return reply(200,
+      `const SUPABASE_REST_URL="${base}/rest/v1",SUPABASE_FUNCTIONS_URL="${base}/functions/v1",SUPABASE_PUBLISHABLE_KEY="${key}";`,
+      "text/javascript; charset=utf-8",
+    );
   }
   if (req.method === "GET" && Object.hasOwn(assets, file)) {
     const png = file.endsWith(".png");
@@ -53,40 +58,8 @@ async function handle(req, env) {
         : "text/javascript; charset=utf-8",
     );
   }
-  const [api, v, name, ...rest] = file.split("/");
-  if (v !== "v1" || rest.length) return reply(404);
-  const write = req.method === "POST" && api === "functions" &&
-    actions.includes(name) && !u.search;
-  const read = req.method === "GET" && api === "rest" && tables.includes(name);
-  if (!write && !read) return reply(405);
-  if (
-    write &&
-    (req.headers.get("origin") !== u.origin ||
-      !req.headers.get("content-type")?.startsWith("application/json"))
-  ) return reply(403);
-  const headers = {
-    apikey: env.OTCS_STAGING_PUBLISHABLE_KEY,
-    "Content-Type": "application/json",
-  };
-  const token = req.headers.get("x-otcs-session");
-  if (write && token) {
-    if (!/^Bearer [a-f0-9]{64}$/.test(token)) return reply(400);
-    headers.Authorization = token;
-  }
-  const body = write ? await req.arrayBuffer() : undefined;
-  if (body?.byteLength > 131072) return reply(413);
-  try {
-    const res = await fetch(
-      "https://mssoduthknkzaxizzptm.supabase.co" + u.pathname + u.search,
-      { method: req.method, headers, body, redirect: "error" },
-    );
-    return reply(res.status, res.body);
-  } catch {
-    return reply(502);
-  }
+  return reply(404);
 }
 console.log(
-  "const assets=" + JSON.stringify(assets) + ",actions=" +
-    JSON.stringify([...actions]) + ",tables=" + JSON.stringify([...tables]) +
-    ";export default {fetch:" + handle.toString() + "};",
+  "const assets=" + JSON.stringify(assets) + ";export default {fetch:" + handle.toString() + "};",
 );

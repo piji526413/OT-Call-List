@@ -185,7 +185,7 @@ try {
   await login();
   await p.selectOption("#callScope", "CI");
   await p.waitForSelector("#callButton:enabled");
-  assert.equal(await color("#callButton"), "rgb(0, 114, 188)");
+  assert.equal(await color("#callButton"), "rgb(0, 136, 22)");
   await p.click("#callButton");
   await p.waitForSelector("#ctaTable select");
   assert.equal(await p.locator("#ctaTable td").count(), 3);

@@ -57,3 +57,11 @@ The HTTP suite passed with three synthetic employees. It covers missing API keys
 ## Final verification follow-up
 
 See [pre-production review and rollback plan](RELEASE-REVIEW.md) and the [staging-only browser guide](tests/hosted/MANUAL.md). These supersede the earlier staging assessment. The hosted staging project exists. Production release remains on hold.
+
+## December 13–14 recovery checkpoint
+
+Baseline 6461d72. The original port 3000 preview and four proposed Git revisions were unavailable. The owner supplied two green desktop references. Adapted their green masthead, mint department tables, icon navigation and bottom call controls to the approved title, existing logo, five pages, separate T/C and unranked CTA. Retained the eleven holidays and existing admin-only employee management. Removed duplicate hidden retry buttons. No production configuration or migrations changed.
+
+The private staging generator now supplies only a browser-safe staging publishable key at runtime. The browser contacts the fixed OTCS-Staging domain directly. This supersedes the same-origin Worker relay described in tests/hosted/SECURITY.md. For the 17 staging bundles only, the exact allowed origin is https://otcs-staging-acceptance.funsquid8192.chatgpt.site. Preserve server-side session validation and the production origin in production source. Do not copy staging bundles into production.
+
+Run node tests/hosted/acceptance-test.mjs for packaging and isolation, node tests/hosted/preview-test.mjs for layout and node tests/browser.mjs for isolated regression. These are not evidence of live connectivity. Hosted REST returned five synthetic employees. Login and status preflights accepted the staging origin and login rejected an unrelated origin. Workspace CONNECT 403 prevents direct hosted browser verification. Remaining gates include the owner checking private sign-in, all five pages, administrator status, and desktop and physical iPhone Safari layouts. No production approval.
