@@ -2,7 +2,7 @@ export const files = new Set([
   "index.html",
   "admin-login.css",
   "ot.css",
-  "mta-logo.png",
+  "Local-100-logo.png",
   "employee-data.js",
   "admin-auth.js",
   "employee-admin.js",

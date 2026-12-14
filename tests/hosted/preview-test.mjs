@@ -64,6 +64,19 @@ try {
   );
   assert.equal(await page.locator("h1").textContent(), await page.title());
   assert((await page.innerText("body")).includes("OTCS-STAGING"));
+  const logo = page.locator("header img");
+  assert.equal(await logo.getAttribute("src"), "./Local-100-logo.png");
+  for (const width of [320, 375, 390, 430, 600, 601, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const size = width <= 600 ? 55 : 76;
+    assert.deepEqual(
+      await logo.evaluate((img) => [
+        img.naturalWidth, img.naturalHeight, img.width, img.height,
+        document.documentElement.scrollWidth,
+      ]),
+      [1254, 1254, size, size, width],
+    );
+  }
   await page.click("nav button:last-child");
   await page.waitForSelector("#adminPin");
   assert.deepEqual(errors, []);
