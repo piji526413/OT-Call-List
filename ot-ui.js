@@ -49,9 +49,9 @@
       for (const label of cta ? ["Name"] : ["Seniority","Name","Current OT Hours"])
         heading(dates,label,1,2);
       const days = recent.map(day => {
-        heading(dates, shortDate(day.session_date), cta ? 3 : 4);
+        heading(dates, shortDate(day.session_date), cta ? 1 : 2);
         if (!cta) heading(labels,"Hours");
-        for (const code of actions) heading(labels,code).className = "action-"+code.toLowerCase();
+        heading(labels,"Action");
         return new Map(day.ot_calls.map(c=>[c.employee_id,c.response]));
       });
       const body = table.createTBody();
@@ -62,11 +62,10 @@
         if (!cta) row.append(createCell(emp.hours));
         days.forEach((day,j)=>{
           const action=day.get(emp.id);
-          const snapshot=balances.find(h=>h.employee_id===emp.id && h.snapshot_date<=recent[j].session_date);
+          const snapshot=balances.find(h=>h.employee_id===emp.id && h.snapshot_date===recent[j].session_date);
           if (!cta) row.append(createCell(snapshot?.[i===0?"ci_ot_hours":"painter_ot_hours"] ?? "—"));
-          for (const code of actions) {
-            row.append(action === code ? createCell(code,"action-"+code.toLowerCase()) : createCell(""));
-          }
+          row.append(actions.includes(action)
+            ? createCell(action,"action-"+action.toLowerCase()) : createCell(""));
         });
       }
       const scroll=document.createElement("div");
@@ -83,7 +82,7 @@
     const active = state?.active;
     const ready = !!state && !busy;
     byId("otRetry").hidden = busy || !(error || historyError);
-    start.disabled = !ready || !!active || state.inProgress || state.completed;
+    start.disabled = !getAdminToken() || !ready || !!active || state.inProgress || state.completed;
     cancel.disabled = !ready || !active;
     finish.disabled = cancel.disabled;
     // History spans multiple dates. Only today's completed call belongs on Home.
@@ -94,6 +93,7 @@
       " · " + active.actions.length + " selected"
       : state?.inProgress ? "In Progress · Sign in through Administration to resume"
       : state?.completed ? "Completed"
+      : state && !getAdminToken() ? "Not Started · Administrator login required to start a call."
       : state ? "Not Started" : busy ? "Checking…" : "Unavailable";
     status.textContent = "OT Call: " + phase + (error ? " · " + error : "");
     const selections = new Map(
@@ -204,11 +204,11 @@
         recent = await response.json();
         balances = [];
         if (recent.length) {
-          // Include the last balance before the five-day window for each person.
+          // Require an exact completed-day snapshot. Earlier values may predate a reset.
           const result = await fetch(SUPABASE_REST_URL +
             "/employees?select=id,ot_history(employee_id,snapshot_date,ci_ot_hours,painter_ot_hours)" +
             "&active=eq.true&department=in.(CI,Painter)&ot_history.order=snapshot_date.desc" +
-            "&ot_history.snapshot_date=lte."+recent[0].session_date+"&ot_history.limit="+(HISTORY_DATES+1),
+            "&ot_history.snapshot_date=in.("+recent.map(d=>d.session_date).join(",")+")&ot_history.limit="+HISTORY_DATES,
             {headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
           if (!result.ok) throw Error();
           balances = (await result.json()).flatMap(emp=>emp.ot_history);
@@ -231,12 +231,7 @@
   byId("otRetry").onclick = () => refresh(null, true);
 
   start.onclick = () => {
-    if (getAdminToken()) return refresh(() => startOtCall("Combined"));
-    stewardLogin(() => refresh(async () => {
-      // Another steward may have started or completed a call during sign-in.
-      const current = await otCallRequest("ot-call-status");
-      if (!current.active && !current.completed) await startOtCall("Combined");
-    }, true));
+    if (getAdminToken() && !start.disabled) refresh(() => startOtCall("Combined"));
   };
   finish.onclick = async () => {
     if (!state.active.actions.length) {

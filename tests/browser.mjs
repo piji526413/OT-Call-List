@@ -35,7 +35,7 @@ try {
   }));
   let list = null,
     board = null;
-  let starts = 0;
+  let starts = 0, publications = 0;
   let active = null,
     completed = false,
     failStatus = false;
@@ -71,7 +71,7 @@ try {
     if (file === "holiday_ot") return send(list?.committed ? [list] : []);
     if (file === "ot_assignment") return send(board ? [board] : []);
     if (file === "employees" && url.searchParams.has("ot_history.limit"))
-      return send([{id:1,ot_history:[{employee_id:1,snapshot_date:"2026-01-04",ci_ot_hours:16},{employee_id:1,snapshot_date:"2026-01-02",ci_ot_hours:8},{employee_id:1,snapshot_date:"2025-12-01",ci_ot_hours:0}]}]);
+      return send([{id:1,ot_history:[{employee_id:1,snapshot_date:"2026-01-04",ci_ot_hours:16},{employee_id:1,snapshot_date:"2026-01-02",ci_ot_hours:8},{employee_id:1,snapshot_date:"2025-12-22",ci_ot_hours:0}]}]);
     if (file === "employees") return send(roster);
     if (file === "ot_sessions") {
       return send(history.slice(0, Number(url.searchParams.get("limit"))));
@@ -108,6 +108,13 @@ try {
     }
     switch (file) {
       case "ot-holiday":
+        if (b.operation === "save") {
+          publications++;
+          await new Promise(resolve=>setTimeout(resolve,450));
+          if (publications===1) return send({success:false,error:"Test service unavailable"});
+          list.updated_at = "2026-01-04T17:17:00Z";
+          list.revision = "published";
+        }
         if (b.operation === "start") {
           list = {
             slot: b.slot,
@@ -178,12 +185,12 @@ try {
   };
   await p.goto("https://test.invalid/index.html");
   assert(await p.isDisabled("#cancelButton"));
-  await p.click("#callButton");
-  await p.waitForSelector("#signIn[open]");
+  await p.waitForFunction(()=>document.querySelector("#callStatus").textContent.includes("Administrator login required"));
+  assert(await p.isDisabled("#callButton"));
+  assert(await p.isDisabled("#completeButton"));
+  await capture("signed-out");
+  await p.click("nav button:last-child");
   await capture("call-login");
-  await p.click("#adminLoginCancel");
-  assert.equal(starts,0);
-  await p.click("#callButton");
   await p.fill("#adminPin","9999");
   await p.click("#adminLoginButton");
   await p.waitForSelector("#adminLoginMessage:not(:empty)");
@@ -193,6 +200,12 @@ try {
   await p.fill("#adminPin","1234");
   assert.equal(await p.textContent("#adminLoginMessage"),"");
   await p.click("#adminLoginButton");
+  await p.waitForSelector("#adminLogoutButton");
+  await p.click("nav button:first-child");
+  await p.waitForSelector("#callButton:enabled");
+  assert.equal(starts,0);
+  await capture("ready");
+  await p.click("#callButton");
   await p.waitForSelector("#cancelButton:enabled");
   assert.equal(starts,1);
   assert(await p.isDisabled("#callButton"));
@@ -299,14 +312,21 @@ try {
   await p.click("nav button:nth-child(2)");
   await p.waitForSelector("#otHistory tbody .action-p");
   assert.equal(await p.locator("#otHistory table").count(),3);
-  assert.deepEqual(await p.locator("#otHistory table").first().locator("th[colspan='4']").allTextContents(),["01/04/26","01/03/26","01/02/26","01/01/26","12/22/25"]);
+  assert.deepEqual(await p.locator("#otHistory table").first().locator("th[colspan='2']").allTextContents(),["01/04/26","01/03/26","01/02/26","01/01/26","12/22/25"]);
   assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(7).textContent(),"8");
-  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(19).textContent(),"0");
-  assert.equal(await p.locator("#otHistory thead .action-c").count(),15);
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(11).textContent(),"0");
+  for (const [i,table] of (await p.locator("#otHistory table").all()).entries()) {
+    assert.deepEqual(await table.locator("thead tr:last-child th").allTextContents(),
+      Array(5).fill(i===2?["Action"]:["Hours","Action"]).flat());
+    assert.equal(await table.locator("thead [class^=action-]").count(),0);
+  }
+  assert.equal(await p.locator("#otHistory tbody tr").first().locator("td").nth(5).textContent(),"—");
+  assert.equal(await p.locator("#otHistory table").last().locator("tbody td").nth(1).textContent(),"");
+  console.log("PASS five nonconsecutive dates, exact snapshots, missing data, CTA and header structure");
   await capture("history");
   const older=history.splice(3);
   await p.click("nav button:nth-child(2)");
-  await p.waitForFunction(()=>document.querySelectorAll("#otHistory thead .action-p").length===9);
+  await p.waitForFunction(()=>document.querySelectorAll("#otHistory th[colspan=\x272\x27]").length===6);
   await capture("history-three");
   history.push(...older);
   await p.click("nav button:nth-child(3)");
@@ -336,7 +356,35 @@ try {
   );
   await p.selectOption("#holidayList select", "P");
   await p.click("#holidaySave");
+  await p.waitForSelector("#holidaySave:disabled");
+  assert.equal(await p.textContent("#holidaySave"),"Publishing…");
+  await p.waitForSelector("#holidayNotice.failure");
+  assert(await p.isEnabled("#holidaySave"));
+  assert.equal(await p.inputValue("#holidayList select"),"P");
+  assert.equal(await p.locator("#holidayState .pending").count(),0);
+  await capture("holiday-error");
+  await p.click("#holidaySave");
+  await p.waitForSelector("#holidayNotice.success");
+  assert.equal(publications,2);
+  assert.equal(await p.textContent("#holidayNotice"),"Pending Holiday OT list published successfully.");
+  assert(await p.isDisabled("#holidaySave"));
+  assert(await p.isEnabled("#holidayCommit"));
+  assert.match(await p.textContent("#holidayState"),/12:17 PM New York time/);
+  await capture("pending");
+  await p.reload();
+  await p.click("nav button:nth-child(3)");
   await p.waitForSelector("#holidayState .pending");
+  assert.equal(await p.textContent("#holidayList td.choice-P"),"P");
+  assert(await p.isHidden("#holidayActions"));
+  await capture("public-pending");
+  await p.click("#holidayManage");
+  await p.fill("#adminPin","1234");
+  await p.click("#adminLoginButton");
+  await p.waitForSelector("#holidayList select");
+  assert(await p.isDisabled("#holidaySave"));
+  await p.selectOption("#holidayList select","S");
+  assert(await p.isEnabled("#holidaySave"));
+  console.log("PASS pending publication failure, retry, timestamp, public refresh, edit and duplicate guard");
   await p.click("#holidayCommit");
   await p.click("#decision button:first-child");
   assert(list.pending);

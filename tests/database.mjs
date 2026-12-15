@@ -20,11 +20,12 @@ try {
   await db.exec(await readFile("tests/fixture.sql", "utf8"));
   await db.exec(`insert into employees(id,department) values(1,'CI'),(2,'Painter'),(3,'CI'),(4,'CTA'),(5,'CI');
  update employees set active=false where id=5;
- insert into ot_history values(3,current_date-1,73,91);`);
+ insert into ot_history values(3,current_date-10,73,91);`);
   await db.exec(migration);
+  await db.exec(await readFile("supabase/migrations/20261215000100_completion_snapshots.sql","utf8"));
   const untouched = () =>
     run(
-      "select e.*,e.xmin::text as emp_version,h.*,h.xmin::text as hist_version from employees e join ot_history h on h.employee_id=e.id where e.id=3",
+      "select e.*,e.xmin::text as emp_version,h.*,h.xmin::text as hist_version from employees e join ot_history h on h.employee_id=e.id where e.id=3 and h.snapshot_date=current_date-10",
     );
   const before = await untouched();
   await assert.rejects(
@@ -106,7 +107,7 @@ try {
   await db.exec("reset role");
   assert.equal(
     await first("select count(*) from ot_history where employee_id=3"),
-    1,
+    2,
   );
   assert.equal(
     await first(

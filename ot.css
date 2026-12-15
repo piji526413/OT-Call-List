@@ -424,10 +424,10 @@ body #decision button[value=cancel],body #signIn #adminLoginCancel{background:va
 #holiday h3{color:var(--forest);margin:12px auto 6px}
 #holidayState{text-align:center;margin:4px auto 10px}
 #otHistory .history-scroll{overflow:auto;isolation:isolate}
-#otHistory table{width:100%;border-collapse:separate;border-spacing:0;white-space:normal}
+#otHistory table{width:max-content;margin-inline:auto;border-collapse:separate;border-spacing:0;white-space:normal}
 #otHistory :is(th,td){font-size:14px;padding:5px 3px!important;min-width:29px;line-height:1.2;border:0;border-right:1px solid #659481;border-bottom:1px solid #659481}
 #otHistory th[scope=colgroup]{white-space:nowrap;font-weight:bold}
-#otHistory .history-name,#otHistory td.employee-name{min-width:108px;max-width:180px;width:15%;overflow-wrap:anywhere;box-shadow:1px 0 #538d70}
+#otHistory .history-name,#otHistory td.employee-name{min-width:108px;max-width:180px;width:154px;overflow-wrap:anywhere;box-shadow:1px 0 #538d70}
 #otHistory th[rowspan]:not(.history-name){width:76px;min-width:74px}
 #otHistory .action-p{background:#157343!important;color:white!important}
 #otHistory .action-s{background:#0065aa!important;color:white!important}
@@ -439,3 +439,11 @@ body #decision button[value=cancel],body #signIn #adminLoginCancel{background:va
  #callList td select{font-size:16px;height:44px}
  #callList .ot-switch{margin:6px 0}
 }
+
+#otHistory thead tr:last-child th {width:63px;min-width:63px}
+#otHistory th[colspan="2"] {width:126px}
+#otHistory th[scope=col]:not([rowspan="2"]) {white-space:nowrap}
+#otHistory thead tr:first-child th:not([rowspan="2"])[colspan="1"] {width:83px}
+#holidayNotice:not(:empty) {padding:12px;border-radius:8px;font-weight:700}
+#holidayNotice.success {background:#d5f3e3;color:#075538}
+#holidayNotice.failure {background:#fff0f0;color:#a21921}

@@ -23,6 +23,13 @@
     dirty = false,
     holidayBusy = false,
     holidayGeneration = 0;
+  const publish = el("holidaySave");
+  const publishLabel = publish.textContent;
+  function feedback(message, kind="") {
+    const notice = el("holidayNotice");
+    notice.className = kind;
+    notice.textContent = message;
+  }
   function drawList() {
     const final = list?.committed && !list?.pending;
     const admin = !!getAdminToken(),
@@ -38,6 +45,7 @@
     }
     el("holidayActions").hidden = !admin || !list;
     el("holidaySave").hidden = el("holidayCommit").hidden = !draft;
+    publish.disabled = !!list?.committed && !dirty;
     el("holidayEdit").hidden = !final;
     const area = el("holidayList");
     area.replaceChildren();
@@ -46,14 +54,14 @@
           names.find((h) => h.slot === list.slot)?.name,
           list.work_date.slice(5).replace("-", "/")+"/"+list.work_date.slice(2,4),
 
-          "Updated " + stamp(list.updated_at),
+          "Updated " + stamp(list.updated_at) + " New York time",
         ].join(" · ")
       : "No published holiday list.";
     if (!list) return;
     const badge=document.createElement("strong");
     badge.className=final ? "final" : "pending";
     badge.textContent=final ? "Final" : "Pending";
-    el("holidayState").append(" ",badge);
+    if (list.committed) el("holidayState").append(" ",badge);
     if (!list.committed) el("holidayNotice").textContent="Only visible to stewards until published.";
     const intro = document.createElement("p");
     intro.textContent =
@@ -88,7 +96,8 @@
         if (select.value) list.choices[emp.id] = select.value;
         else delete list.choices[emp.id];
         dirty = true;
-        el("holidayNotice").textContent = "Unsaved changes";
+        publish.disabled = false;
+        feedback("Unsaved changes");
       };
       cell.append(select);
     }
@@ -101,7 +110,12 @@
     const token = getAdminToken(),
       version = ++holidayGeneration;
     holidayBusy = true;
-    el("holidayNotice").textContent = "";
+    const publishing = operation === "save";
+    feedback("");
+    if (publishing) {
+      publish.disabled = true;
+      publish.textContent = "Publishing…";
+    }
     el("holiday").inert = true;
     try {
       let result;
@@ -129,15 +143,23 @@
         result = (await otCallRequest("ot-holiday", payload)).list;
         if (version !== holidayGeneration || token !== getAdminToken()) return;
       }
+      if (publishing && (!result?.revision || !result.committed || !result.pending ||
+          !Number.isFinite(Date.parse(result.updated_at)))) {
+        throw Error("The server did not confirm publication.");
+      }
       list = result?.revision ? result : null;
       dirty = false;
       drawList();
+      if (publishing) feedback("Pending Holiday OT list published successfully.", "success");
       if (token && names.length !== holidayCount)
         el("holidayNotice").textContent =
           "The eleven designated holidays have not been configured.";
     } catch (err) {
-      el("holidayNotice").textContent = err.message;
+      if (version !== holidayGeneration) return;
+      if (publishing) publish.disabled = false;
+      feedback((publishing ? "Publication failed. " : "") + err.message, "failure");
     } finally {
+      publish.textContent = publishLabel;
       holidayBusy = false;
       el("holiday").inert = false;
     }
@@ -241,6 +263,7 @@
     generation++;
     dirty = typing = saving = false;
     list = null;
+    feedback("");
     drawList();
     showBoard(current);
   });

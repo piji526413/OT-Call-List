@@ -50,6 +50,7 @@ try {
       "supabase/migrations/20261213000100_regular_ot.sql",
     ),
   ).simple();
+  await db.unsafe(await Deno.readTextFile("supabase/migrations/20261215000100_completion_snapshots.sql")).simple();
   await db`insert into employees(id,department) values(1,'CI'),(2,'CTA'),(3,'Painter')`;
   assert.equal((await call("status", {}, "b".repeat(64))).status, 401);
   assert.equal((await call("start", { scope: "other" })).status, 400);
@@ -95,6 +96,8 @@ try {
       "supabase/migrations/20261213000200_current_lists.sql",
     ),
   ).simple();
+  const publication = await Deno.readTextFile("supabase/migrations/20261214000100_staging_corrections.sql");
+  await db.unsafe(publication.slice(publication.indexOf("alter table public.holiday_ot")).replace("commit;","")).simple();
   const catalog = await db`select name from holiday_catalog order by slot`;
   assert.deepEqual(
     catalog.map((row) => row.name),
@@ -159,7 +162,7 @@ try {
     choices,
   );
   await db`set role anon`;
-  assert.equal((await db`select * from holiday_ot`).length, 0);
+  assert.equal((await db`select * from holiday_ot`)[0].pending, true);
   await assert.rejects(db`delete from holiday_ot`, /permission denied/);
   await db`reset role`;
   assert.equal(
@@ -178,9 +181,9 @@ try {
   await db`reset role`;
   list = (await call("holiday", { operation: "edit", revision: list.revision }))
     .list;
-  assert.equal(list.committed, false);
+  assert.equal(list.pending, true);
   await db`set role authenticated`;
-  assert.equal((await db`select * from holiday_ot`).length, 0);
+  assert.equal((await db`select * from holiday_ot`)[0].pending, true);
   await db`reset role`;
   list = (await call("holiday", {
     operation: "commit",

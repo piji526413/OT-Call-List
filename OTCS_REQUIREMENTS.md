@@ -68,7 +68,7 @@ Confirmation windows
 - Align corresponding columns across department tables.
 Buttons:
 - Call: Green.
-- When available, Call prompts signed-out users for authentication and starts after validation. Active calls allow authorized cancellation and nonempty completion. Completed calls lock all controls for that New York date.
+- Call stays disabled until administrator login. Show the login requirement. Login alone never starts a call. Active calls allow authorized cancellation and nonempty completion. Completed calls lock all controls for that New York date.
 - Cancel: Red.
 - Complete Call: Blue.
 - Equal dimensions and consistent spacing.
@@ -109,7 +109,7 @@ CI and Painter table structure:
 
 Seniority | Name | Current OT Hours | Date 1 | Date 2 | Date 3 | Date 4 | Date 5
 
-Each date groups historical Hours with P, S and C subcolumns. CTA has P, S and C only.
+Each completed date groups Hours and Action. CTA has Action only. Color employee actions only. Record exact balances for all active CI and Painters at completion, including unselected staff. Show a dash for missing snapshots.
 
 Historical Hours must show the accumulated OT-hour snapshot for that date.
 
@@ -158,7 +158,7 @@ The steward must be able to:
 - Select a designated holiday.
 - Select P or S for participating employees.
 - Leave employees who are not working unselected.
-- Save and publish the list as Pending.
+- Save and publish the list as Pending. Show Publishing… while saving, green confirmation and New York timestamp only on success. Disable repeat publication until edited. Preserve choices and enable retry after failure.
 - Finalize the list.
 - Edit a finalized list with a valid administrator session.
 - Return an edited list to Pending until finalized again.
