@@ -20,10 +20,10 @@ async function newJobPick(department, pin) {
 
     if (
         typeof pin !== "string" ||
-        !/^\d{4}$/.test(pin)
+        !/^\d{4,72}$/.test(pin)
     ) {
         throw new Error(
-            "Please enter a four-digit PIN."
+            "Please enter a PIN of at least four digits."
         );
     }
 
