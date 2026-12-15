@@ -1,0 +1,16 @@
+Hosted staging results (aggregate fields only)
+Sites deployment appgdep_6b2098b89d4881919099a3bc5cccbbd5 succeeded
+Version 7 source d5464cf4ed477963daaafec864d5d0883dd50d91
+Post-deployment source package cmp exit 0
+Staging SQL function body md5 c913e993659829741b89e6af6bf2fa9f matches migration
+Rollback-only completion test as seen by anon
+[{"completed":1,"offers":1,"snapshots":4,"can_update":false}]
+After rollback
+[{"test_sessions":0,"test_calls":0,"test_history":0,"snapshots":4,"finished":1,"staff":5,"fn":"c913e993659829741b89e6af6bf2fa9f"}]
+Rollback-only pending visibility
+[{"public_pending":1,"can_change":false,"holidays":11}]
+New anonymous read
+[{"public_pending":1,"active":5,"completed":1,"snapshots":4,"visible_messages":1}]
+Hosted UI verification BLOCKED
+curl: (56) CONNECT tunnel failed, response 403
+Chrome: ERR_TUNNEL_CONNECTION_FAILED

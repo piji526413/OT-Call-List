@@ -29,7 +29,7 @@ services:
       KONG_PROXY_LISTEN: "127.0.0.1:8000"
       KONG_NGINX_WORKER_PROCESSES: "1"
     volumes:
-      - ./kong.yml:/etc/kong/local.yml:ro
+      - ${OT_TEST_KONG:?use run.sh}:/etc/kong/local.yml:ro
   edge:
     network_mode: "service:db"
     image: denoland/deno:2.5.6

@@ -1,0 +1,8 @@
+Certificate request self-signature ok
+subject=CN=localhost
+waiting for server to start.... done
+server started
+TLSv1.3
+Untrusted CA and mismatched hostname rejected
+waiting for server to shut down.... done
+server stopped

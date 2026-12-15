@@ -30,10 +30,14 @@ assert.equal((await send("holiday", start, false)).status, 401);
 const { list } = await (await send("holiday", start)).json();
 assert.equal(list.work_date, start.date);
 assert.deepEqual(await (await read("holiday_ot")).json(), []);
+const pending = await (await send("holiday", {
+  operation: "save", revision: list.revision, choices: { 1: "P" },
+})).json();
+assert.equal((await (await read("holiday_ot")).json())[0].pending, true);
 assert.equal(
   (await send("holiday", {
     operation: "commit",
-    revision: list.revision,
+    revision: pending.list.revision,
     choices: { 1: "P", 3: "S" },
   })).status,
   200,

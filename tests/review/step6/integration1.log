@@ -1,0 +1,8 @@
+waiting for server to start.... done
+server started
+Download https://registry.npmjs.org/postgres
+Download https://registry.npmjs.org/postgres/-/postgres-3.4.7.tgz
+Edge and PostgreSQL concurrency checks passed
+Holiday and assignment PostgreSQL, RLS and Edge checks passed
+waiting for server to shut down.... done
+server stopped

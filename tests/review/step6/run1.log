@@ -1,0 +1,24 @@
+=== node tests/database.mjs ===
+Database checks passed
+exit 0
+=== node tests/corrections.mjs ===
+PASS CI-only and Painter-only calls, P/S/C, adjustment, reset, unselected balances, immutable history and CTA exclusion
+Synthetic staging schema checks passed
+exit 0
+=== node tests/browser.mjs ===
+PASS five nonconsecutive dates, exact snapshots, missing data, CTA and header structure
+PASS pending publication failure, retry, timestamp, public refresh, edit and duplicate guard
+Isolated browser checks passed
+exit 0
+=== node tests/rollover.mjs ===
+PASS completed
+PASS public
+PASS finish
+PASS cancel
+exit 0
+=== node tests/hosted/acceptance-test.mjs ===
+Private preview configuration, IDs and routing passed
+exit 0
+=== node tests/hosted/preview-test.mjs ===
+Staging preview restrictions and branding passed
+exit 0
