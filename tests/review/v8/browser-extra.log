@@ -1,0 +1,7 @@
+PASS eligible public Call, exact status, Cancel and Escape dismissal, invalid PIN, single automatic start and restored availability
+PASS authenticated immediate start
+PASS active public controls disabled, admin recovery, all controls locked after completion
+PASS five nonconsecutive dates, exact snapshots, missing data, CTA and header structure
+PASS pending publication failure, retry, timestamp, public refresh, edit and duplicate guard
+PASS no duplicate start when another steward starts or completes during authentication
+Isolated browser checks passed

@@ -1,0 +1,23 @@
+
+> test
+> node tests/database.mjs && node tests/corrections.mjs && node tests/browser.mjs && node tests/rollover.mjs && node tests/hosted/acceptance-test.mjs
+
+Database checks passed
+PASS CI-only and Painter-only calls, P/S/C, adjustment, reset, unselected balances, immutable history and CTA exclusion
+Synthetic staging schema checks passed
+PASS eligible public Call, exact status, Cancel and Escape dismissal, invalid PIN, single automatic start and restored availability
+PASS authenticated immediate start
+PASS active public controls disabled, admin recovery, all controls locked after completion
+PASS five nonconsecutive dates, exact snapshots, missing data, CTA and header structure
+PASS pending publication failure, retry, timestamp, public refresh, edit and duplicate guard
+Isolated browser checks passed
+PASS completed
+PASS public
+PASS finish
+PASS cancel
+Private preview configuration, IDs and routing passed
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

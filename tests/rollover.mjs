@@ -186,14 +186,14 @@ async function run(mode) {
       mode === "finish" ? [before] : [],
     );
   } else {
-    assert.equal(await p.isEnabled("#callButton"),mode!=="public");
+    assert(await p.isEnabled("#callButton"));
     assert.deepEqual(writes, []);
     if (mode !== "public") {
       await p.click("nav button:last-child");
       await p.click("#adminLogoutButton");
       await p.waitForSelector("#adminPin");
       await settle();
-      assert(await p.isDisabled("#callButton"));
+      assert(await p.isEnabled("#callButton"));
       await login();
       await p.waitForSelector("#callButton:enabled");
     }
@@ -202,7 +202,8 @@ async function run(mode) {
   await p.reload();
   await settle();
   await blank();
-  assert(await p.isDisabled("#callButton"));
+  assert(await p.isEnabled("#callButton"));
+  assert.equal(await p.textContent("#callStatus"),"OT Call: Not Started · Ready to start a call.");
   if (history.length)
     assert((await p.textContent("#otHistory")).includes("12/13/26"));
   await login();

@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+Edge and PostgreSQL concurrency checks passed
+Holiday and assignment PostgreSQL, RLS and Edge checks passed
+waiting for server to shut down.... done
+server stopped

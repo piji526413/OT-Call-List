@@ -68,7 +68,7 @@ Confirmation windows
 - Align corresponding columns across department tables.
 Buttons:
 - Call: Green.
-- Call stays disabled until administrator login. Show the login requirement. Login alone never starts a call. Active calls allow authorized cancellation and nonempty completion. Completed calls lock all controls for that New York date.
+- When eligible, enable Call and show “OT Call: Not Started · Ready to start a call.” Authenticated stewards start immediately. Otherwise open the existing PIN dialog and start once after successful validation. Incorrect PIN, dismissal and unrelated logins never start a call. Active calls allow authorized cancellation and nonempty completion. Completed calls lock all controls for that New York date.
 - Cancel: Red.
 - Complete Call: Blue.
 - Equal dimensions and consistent spacing.

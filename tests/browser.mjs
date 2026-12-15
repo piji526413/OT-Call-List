@@ -185,11 +185,21 @@ try {
   };
   await p.goto("https://test.invalid/index.html");
   assert(await p.isDisabled("#cancelButton"));
-  await p.waitForFunction(()=>document.querySelector("#callStatus").textContent.includes("Administrator login required"));
-  assert(await p.isDisabled("#callButton"));
+  const readyText="OT Call: Not Started · Ready to start a call.";
+  await p.waitForSelector("#callButton:enabled");
+  assert.equal(await p.textContent("#callStatus"),readyText);
   assert(await p.isDisabled("#completeButton"));
   await capture("signed-out");
-  await p.click("nav button:last-child");
+  for (const dismiss of [()=>p.click("#adminLoginCancel"),()=>p.keyboard.press("Escape")]) {
+    await p.click("#callButton");
+    await p.waitForSelector("#signIn[open]");
+    await dismiss();
+    await p.waitForSelector("#signIn",{state:"hidden"});
+    assert.equal(starts,0);
+    assert(await p.isEnabled("#callButton"));
+  }
+  await p.click("#callButton");
+  await p.waitForSelector("#signIn[open]");
   await capture("call-login");
   await p.fill("#adminPin","9999");
   await p.click("#adminLoginButton");
@@ -200,18 +210,15 @@ try {
   await p.fill("#adminPin","1234");
   assert.equal(await p.textContent("#adminLoginMessage"),"");
   await p.click("#adminLoginButton");
-  await p.waitForSelector("#adminLogoutButton");
-  await p.click("nav button:first-child");
-  await p.waitForSelector("#callButton:enabled");
-  assert.equal(starts,0);
-  await capture("ready");
-  await p.click("#callButton");
   await p.waitForSelector("#cancelButton:enabled");
   assert.equal(starts,1);
   assert(await p.isDisabled("#callButton"));
   await p.click("#cancelButton");
   await p.click("#decision button:last-child");
   await p.waitForSelector("#callButton:enabled");
+  assert.equal(await p.textContent("#callStatus"),readyText);
+  await capture("ready");
+  console.log("PASS eligible public Call, exact status, Cancel and Escape dismissal, invalid PIN, single automatic start and restored availability");
   const title = "Local 100 Work Equipment Overtime Call System (OTCS)";
   assert.equal(await p.title(), title);
   assert.equal(await p.textContent("header h1"), title);
@@ -244,6 +251,9 @@ try {
   assert.equal(await color("#callButton"), "rgb(8, 115, 68)");
   await p.click("#callButton");
   await p.waitForSelector("#ctaTable select");
+  assert.equal(starts,2);
+  assert(await p.isHidden("#signIn"));
+  console.log("PASS authenticated immediate start");
   assert.equal(await p.locator("#ctaTable td").count(), 3);
   assert.equal(await p.locator("#painterTable select").count(), 1);
   assert(await p.isEnabled("#completeButton"));
@@ -283,7 +293,8 @@ try {
   await p.check("#ctaTable input");
   await p.waitForSelector("#ctaTable input:checked:enabled");
   await p.reload();
-  assert(await p.isDisabled("#cancelButton"));
+  await p.waitForFunction(()=>document.querySelector("#callStatus").textContent.includes("In Progress"));
+  for (const id of ["callButton","cancelButton","completeButton"]) assert(await p.isDisabled("#"+id));
   await login();
   assert(await p.isChecked("#ciTable input"));
   assert.equal(await p.inputValue("#ctaTable select"), "N/C");
@@ -305,6 +316,8 @@ try {
   assert.equal(await p.locator("#callList tbody .tc-dot.enabled").count(),3);
   assert(await p.isDisabled("#cancelButton"));
   assert(await p.isDisabled("#callButton"));
+  assert(await p.isDisabled("#completeButton"));
+  console.log("PASS active public controls disabled, admin recovery, all controls locked after completion");
   assert.equal(await color("#ciTable .tc-dot.enabled"), "rgb(25, 135, 84)");
   assert.deepEqual(await p.evaluate(()=>sortEmployees([{hours:16,seniority:1},{hours:8,seniority:3},{hours:8,seniority:2}]).map(e=>e.seniority)),[2,3,1]);
   assert.equal(await p.locator("#ciTable tr td").nth(2).textContent(),"16");
@@ -508,6 +521,24 @@ try {
   await p.fill("#adminPin","123456");
   await p.click("#adminLoginButton");
   await p.waitForSelector("#assignmentForm");
+  // A different steward may start or complete a call while the PIN prompt is open.
+  const priorStarts = starts;
+  for (const phase of ["active", "completed"]) {
+    active = null;
+    completed = false;
+    await p.reload();
+    await p.click("#callButton");
+    await p.waitForSelector("#signIn[open]");
+    if (phase === "active") active = {id:8,scope:"Combined",date:"2026-01-04",actions:[]};
+    else completed = true;
+    await p.fill("#adminPin","1234");
+    await p.click("#adminLoginButton");
+    if (phase === "active") await p.waitForSelector("#cancelButton:enabled");
+    else await p.waitForFunction(()=>document.querySelector("#callStatus").textContent==="OT Call: Completed");
+    assert.equal(starts,priorStarts);
+    assert(await p.isDisabled("#callButton"));
+  }
+  console.log("PASS no duplicate start when another steward starts or completes during authentication");
   assert.deepEqual(errors, []);
   console.log("Isolated browser checks passed");
 } finally {

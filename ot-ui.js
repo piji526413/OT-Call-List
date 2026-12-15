@@ -14,6 +14,7 @@
     balances = [],
     busy = false,
     queued = false,
+    pendingStartToken = null,
     error = "",
     historyError = "";
   const nyDate = () =>
@@ -82,7 +83,7 @@
     const active = state?.active;
     const ready = !!state && !busy;
     byId("otRetry").hidden = busy || !(error || historyError);
-    start.disabled = !getAdminToken() || !ready || !!active || state.inProgress || state.completed;
+    start.disabled = !ready || !!active || state.inProgress || state.completed;
     cancel.disabled = !ready || !active;
     finish.disabled = cancel.disabled;
     // History spans multiple dates. Only today's completed call belongs on Home.
@@ -93,8 +94,7 @@
       " · " + active.actions.length + " selected"
       : state?.inProgress ? "In Progress · Sign in through Administration to resume"
       : state?.completed ? "Completed"
-      : state && !getAdminToken() ? "Not Started · Administrator login required to start a call."
-      : state ? "Not Started" : busy ? "Checking…" : "Unavailable";
+      : state ? "Not Started · Ready to start a call." : busy ? "Checking…" : "Unavailable";
     status.textContent = "OT Call: " + phase + (error ? " · " + error : "");
     const selections = new Map(
       (active?.actions || completedToday?.ot_calls || []).map((c) => [c.employee_id, c]),
@@ -223,6 +223,14 @@
     busy = false;
     draw();
     renderHistory();
+    if (pendingStartToken) {
+      const token = pendingStartToken;
+      pendingStartToken = null;
+      if (token === getAdminToken()) {
+        queued = false;
+        return startAfterLogin();
+      }
+    }
     if (queued) {
       queued = false;
       refresh(null, true);
@@ -230,8 +238,24 @@
   }
   byId("otRetry").onclick = () => refresh(null, true);
 
+  function startAfterLogin() {
+    const token = getAdminToken();
+    if (!token) return;
+    // A midnight or reconnect refresh may still be in flight.
+    if (busy) {
+      pendingStartToken = token;
+      return;
+    }
+    return refresh(async () => {
+      const current = await otCallRequest("ot-call-status");
+      if (token === getAdminToken() && current.active === null && current.completed === false)
+        await startOtCall("Combined");
+    }, true);
+  }
   start.onclick = () => {
-    if (getAdminToken() && !start.disabled) refresh(() => startOtCall("Combined"));
+    if (start.disabled) return;
+    if (getAdminToken()) return refresh(() => startOtCall("Combined"));
+    stewardLogin(startAfterLogin);
   };
   finish.onclick = async () => {
     if (!state.active.actions.length) {
@@ -255,6 +279,7 @@
       refresh(() => cancelOtCall(id), true);
   };
   window.addEventListener("ot-logout", () => {
+    pendingStartToken = null;
     state = null;
     error = "";
     draw();
