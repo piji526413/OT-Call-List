@@ -1,0 +1,55 @@
+[functions.ot-call-start]
+verify_jwt = false
+
+[functions.ot-call-action]
+verify_jwt = false
+
+[functions.ot-call-cancel]
+verify_jwt = false
+
+[functions.ot-call-complete]
+verify_jwt = false
+
+[functions.ot-call-status]
+verify_jwt = false
+
+[functions.ot-holiday]
+verify_jwt = false
+
+[functions.ot-assignment]
+verify_jwt = false
+
+# Custom administrator PIN and opaque sessions are checked by each handler.
+
+[functions.admin-change-pin]
+verify_jwt = false
+
+[functions.admin-login]
+verify_jwt = false
+
+[functions.admin-logout]
+verify_jwt = false
+
+[functions.admin-validate]
+verify_jwt = true
+
+[functions.employee-add]
+verify_jwt = false
+
+[functions.employee-edit]
+verify_jwt = false
+
+[functions.employee-remove]
+verify_jwt = false
+
+[functions.ot-adjustment-history]
+verify_jwt = false
+
+[functions.ot-hours-adjust]
+verify_jwt = false
+
+[functions.ot-new-job-pick]
+verify_jwt = false
+
+[functions.ot-public-status]
+verify_jwt = false
