@@ -31,6 +31,24 @@ export function validationClient(source, jwt, now = Date.now()) {
   );
 }
 
+// Mirror the isolated hosted validator. The gateway still verifies signatures.
+// Only the digest of the same reviewed public bearer used by the client is pinned.
+export function pinValidator(source, jwt) {
+  const marker = "  const lengthHeader";
+  if (source.split(marker).length !== 2) throw Error("Unexpected validator");
+  const digest = createHash("sha256").update(jwt).digest("hex");
+  const guard = String.raw`  // Require the reviewed public JWT in addition to the opaque session.
+  // A publishable key alone can cause a gateway-generated compatibility JWT.
+  const gatewayToken = req.headers.get("authorization")?.match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/i)?.[1];
+  const publicDigest = "__PUBLIC_DIGEST__";
+  if (!gatewayToken || (await hashToken(gatewayToken)) !== publicDigest) {
+    return respond({ error: "Explicit gateway bearer required" }, 401, origin);
+  }
+
+`.replace("__PUBLIC_DIGEST__", digest);
+  return source.replace(marker, guard + marker);
+}
+
 export function prepare(dir, jwt) {
   const entries = new Map();
   for (
@@ -63,6 +81,8 @@ export function prepare(dir, jwt) {
   if (
     !entries.has("supabase/config.toml") || !entries.has("pages/admin-auth.js")
   ) throw Error("Incomplete release");
+  const validator = "supabase/functions/admin-validate/index.ts";
+  entries.set(validator, pinValidator(entries.get(validator).toString(), jwt));
   mkdirSync(dir, { mode: 0o700 });
   for (const [path, data] of entries) {
     const dest = join(dir, path);

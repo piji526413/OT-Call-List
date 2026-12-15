@@ -1,5 +1,7 @@
 # OTCS final production preparation · Hold launch
 
+> [Step 13 hosted authentication results](OTCS_STEP_13_AUTH.md) supersede the earlier gateway status below. Production remains on hold.
+
 Prepared from [8e9f02b](https://github.com/piji526413/OT-Call-List/commit/8e9f02b). The [release plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) and PJ's waiver remain in effect. The [non-deleting cutover](release/v8/cutover/README.md) supersedes the earlier removal proposal. No production inspection or writes in this step, no deployment, account changes, main merge or purchases.
 
 ## Priority 1 — hosted authentication remains blocked
