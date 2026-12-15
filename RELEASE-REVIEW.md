@@ -1,5 +1,7 @@
 # OTCS pre-production review · 2026-12-13
 
+> Historical report. [Current Version 8 deployment plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) — PJ waived the dedicated backup requirements for this release. Production remains on hold.
+
 See the [December 14 security checkpoint](tests/hosted/SECURITY.md) for the updated admin implementation, gateway findings and private acceptance preview.
 
 **Decision — hold production.** The migration and application logic passed isolated replay. The production authentication gateway, legacy database transport and physical iPhone path require further verification. No production change, data import, merge or launch has been authorized.

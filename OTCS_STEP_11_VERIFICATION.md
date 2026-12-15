@@ -1,5 +1,7 @@
 # OTCS Step 11 · Backup and authentication verification
 
+> Historical report. [Current Version 8 deployment plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) — PJ waived the dedicated backup requirements for this release. Production remains on hold.
+
 **PJ selected Option A, Supabase Free. Production remains on hold.** [Mac setup, encrypted capture, second copy and recovery guide](recovery/README.md). Inspection date 2026-12-15 UTC. The baseline 21c5594 and [release preparation 560716a](https://github.com/piji526413/OT-Call-List/tree/560716a) checksum manifests passed. No production writes, export, cleanup, credentials changed, deployment, main merge, paid service or destructive restore.
 
 ## Verified on the provider

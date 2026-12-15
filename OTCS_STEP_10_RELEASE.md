@@ -1,5 +1,7 @@
 # OTCS Step 10 · Version 8 release preparation
 
+> Historical report. [Current Version 8 deployment plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) — PJ waived the dedicated backup requirements for this release. Production remains on hold.
+
 **Hold live release.** PJ confirmed all 13 employees inventoried in [Step 9](OTCS_STEP_9_PREFLIGHT.md) are test records. This supersedes the earlier unknown classification. Seven were active and six inactive, with four linked adjustments on one employee. [Cleanup and recovery procedure](release/v8/CLEANUP.md) requires protected archival, exact identity reconciliation and explicit future removal approval. No rows were changed.
 
 ## Candidate and execution order

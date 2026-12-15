@@ -1,5 +1,7 @@
 # OTCS Step 9 · Production read-only preflight
 
+> Historical report. [Current Version 8 deployment plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) — PJ waived the dedicated backup requirements for this release. Production remains on hold.
+
 **Hold production.** Inspection on 2026-12-15 UTC against [plan a0288df](https://github.com/piji526413/OT-Call-List/blob/a0288df082013f6f79efdd6e1cf844443ee34765/OTCS_V8_PRODUCTION_PLAN.md) and [accepted source 21c5594](https://github.com/piji526413/OT-Call-List/tree/21c559434c8ac525279a6b400cf3736a0804a886). PJ's Version 8 staging acceptance stands. Only metadata, stored definitions, aggregate counts and a limited ID inventory were read. No credential values, login requests, production writes, backup operations or deployments.
 
 ## Verified facts

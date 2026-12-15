@@ -1,4 +1,7 @@
 # Local 100 Work Equipment Overtime Call System
+
+> Historical report. [Current Version 8 deployment plan](OTCS_FINAL_DEPLOYMENT_PLAN.md) — PJ waived the dedicated backup requirements for this release. Production remains on hold.
+
 ## Version 8 production migration plan and acceptance record
 
 **Staging passed. Production on hold.** PJ confirmed that the planned live staging checks passed. This closes the owner walkthrough pending in the [Version 8 report](OTCS_VERSION_8_VERIFICATION.md). PJ supplied an overall result without a device matrix or individual live observations. No production approval is implied. No production SQL, backup, roster processing, deployment or main merge was performed in this review.
