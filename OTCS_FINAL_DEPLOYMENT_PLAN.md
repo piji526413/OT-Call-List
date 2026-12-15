@@ -1,5 +1,7 @@
 # OTCS Version 8 · Final deployment plan and revised Step 11
 
+> [Final preparation and remaining launch gates](OTCS_LAUNCH_CHECK.md) · [Non-deleting roster and December 14 procedure](release/v8/cutover/README.md)
+
 **Hold deployment.** PJ accepted the Version 8 staging review. This document governs the current release and supersedes conflicting gates in earlier reports. Source [21c5594](https://github.com/piji526413/OT-Call-List/tree/21c5594) and release preparation [560716a](https://github.com/piji526413/OT-Call-List/tree/560716a) remain pinned. No authorization to deploy, change production, merge main, modify records or incur costs.
 
 ## Owner decision
