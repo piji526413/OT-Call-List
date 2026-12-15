@@ -9,8 +9,8 @@ let adminSessionExpiresAt = 0;
 
 async function adminLogin(pin) {
 
-    if (typeof pin !== "string" || !/^\d{4}$/.test(pin)) {
-        throw new Error("Please enter a four-digit PIN.");
+    if (typeof pin !== "string" || !/^\d{4,72}$/.test(pin)) {
+        throw new Error("Please enter a PIN of at least four digits.");
     }
 
     const response = await fetch(
@@ -82,9 +82,11 @@ function getAdminToken() {
 /* CLEAR LOCAL ADMINISTRATOR SESSION */
 
 function clearAdminSession() {
+    const hadToken = Boolean(adminSessionToken);
 
     adminSessionToken = null;
     adminSessionExpiresAt = 0;
+    if (hadToken) window.dispatchEvent(new Event("ot-logout"));
 }
 
 /* SERVER-SIDE SESSION VALIDATION */
@@ -102,6 +104,7 @@ async function validateAdminSession() {
         {
             method: "POST",
             headers: {
+                "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpsd2pxZ2RsZWV0dWxpeXJvZXZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMzU4MzYsImV4cCI6MjEwOTgxMTgzNn0.NRg2AVJegcKIvGn7fwyXBUoS_eAGis4i2ufeWXvZ7Bs",
                 "Content-Type": "application/json",
                 "apikey": SUPABASE_PUBLISHABLE_KEY
             },

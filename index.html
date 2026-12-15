@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MTA Work Equipment OT Call List</title>
+<title>Local 100 Work Equipment Overtime Call System (OTCS)</title>
 
 <style>
 * {
@@ -14,12 +14,12 @@
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    background: #eef3f8;
+    background: #ffffff;
     color: #203247;
 }
 
 header {
-    background: #002653;
+    background: #005437;
     color: white;
     padding: 18px 12px;
 }
@@ -34,8 +34,9 @@ header {
 }
 
 header img {
+    flex: none;
     width: 76px;
-    height: 76px;
+    height: auto;
     object-fit: contain;
 }
 
@@ -46,7 +47,7 @@ header h1 {
 }
 
 nav {
-    background: #002b50;
+    background: #005437;
     display: flex;
     justify-content: center;
 }
@@ -81,7 +82,7 @@ nav button.active {
 
 .page-heading {
     text-align: center;
-    color: #003b71;
+    color: #00613e;
     font-size: 27px;
     margin: 10px 0;
 }
@@ -111,7 +112,7 @@ nav button.active {
 }
 
 .call-button {
-    background: #0072bc;
+    background: #008816;
 }
 
 .cancel-button {
@@ -154,7 +155,7 @@ nav button.active {
 }
 
 .section-title {
-    background: #003b71;
+    background: #00613e;
     color: white;
     padding: 12px 15px;
     font-size: 17px;
@@ -176,12 +177,12 @@ th, td {
 }
 
 th {
-    background: #dce8f3;
-    color: #003b71;
+    background: #c4e6d9;
+    color: #00613e;
 }
 
 td:nth-child(odd) {
-    background: #f2f7fc;
+    background: #ebf7ef;
 }
 
 td:nth-child(even) {
@@ -189,7 +190,7 @@ td:nth-child(even) {
 }
 
 tr:hover td {
-    background: #e6eff8;
+    background: #d9efe4;
 }
 
 .rank-column {
@@ -219,7 +220,7 @@ tr:hover td {
 
 .hours {
     font-weight: bold;
-    color: #003b71;
+    color: #00613e;
 }
 
 .tc-dot {
@@ -310,7 +311,7 @@ tr:hover td {
 
 footer {
     text-align: center;
-    background: #003b71;
+    background: #00613e;
     color: white;
     padding: 16px;
     margin-top: 25px;
@@ -321,7 +322,6 @@ footer {
 
     header img {
         width: 55px;
-        height: 55px;
     }
 
     header h1 {
@@ -403,7 +403,7 @@ footer {
     align-items: center;
     min-height: 420px;
     padding: 30px 15px;
-    background: #eaf1f8;
+    background: #f0f8f4;
     border-radius: 8px;
     box-sizing: border-box;
 }
@@ -423,12 +423,12 @@ footer {
 .admin-lock-icon {
     width: 48px;
     height: 48px;
-    color: #002653;
+    color: #005437;
     margin-bottom: 12px;
 }
 
 .admin-login-card h2 {
-    color: #002653;
+    color: #005437;
     font-size: 24px;
     margin: 0 0 12px;
 }
@@ -445,7 +445,7 @@ footer {
     text-align: left;
     font-size: 14px;
     font-weight: bold;
-    color: #002653;
+    color: #005437;
     margin-bottom: 8px;
 }
 
@@ -559,7 +559,7 @@ footer {
 }
 
 .admin-menu-title {
-    color: #002653;
+    color: #005437;
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 6px;
@@ -582,7 +582,7 @@ footer {
     width: 100%;
     margin-top: 24px;
     padding: 14px;
-    background: #002653;
+    background: #005437;
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -592,7 +592,7 @@ footer {
 }
 
 .admin-logout-button:not(:disabled):hover {
-    background: #003b71;
+    background: #00613e;
 }
 
 .admin-logout-button:disabled {
@@ -708,7 +708,7 @@ footer {
 }
 
 .manage-employees-heading {
-    color: #002653;
+    color: #005437;
     text-align: center;
     font-size: 24px;
     font-weight: 700;
@@ -736,7 +736,7 @@ footer {
 
 .back-to-admin-button {
     background: #e8eef5;
-    color: #002653;
+    color: #005437;
 }
 
 .add-employee-button {
@@ -752,7 +752,7 @@ footer {
 }
 
 .manage-department h3 {
-    background: #002653;
+    background: #005437;
     color: #ffffff;
     padding: 12px 16px;
     margin: 0;
@@ -767,7 +767,7 @@ footer {
 
 .manage-employees-table th {
     background: #e4edf7;
-    color: #002653;
+    color: #005437;
     font-weight: 700;
     padding: 12px 8px;
     text-align: center;
@@ -855,7 +855,7 @@ footer {
 }
 
 .employee-form-heading {
-    color: #002653;
+    color: #005437;
     text-align: center;
     font-size: 24px;
     font-weight: 700;
@@ -877,7 +877,7 @@ footer {
 
 .employee-form-field label {
     display: block;
-    color: #002653;
+    color: #005437;
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 8px;
@@ -908,7 +908,7 @@ footer {
 }
 
 .employee-prep-field legend {
-    color: #002653;
+    color: #005437;
     font-weight: 600;
     margin-bottom: 12px;
 }
@@ -921,7 +921,7 @@ footer {
 }
 
 .employee-prep-field input {
-    accent-color: #002653;
+    accent-color: #005437;
     width: 18px;
     height: 18px;
 }
@@ -944,7 +944,7 @@ footer {
 
 .employee-form-cancel-button {
     background: #e8eef5;
-    color: #002653;
+    color: #005437;
 }
 
 .employee-form-page button:disabled {
@@ -1099,76 +1099,56 @@ footer {
 /* END ADJUSTMENT HISTORY SECTION */
 </style>
  <link rel="stylesheet" href="./admin-login.css">
+<link rel="stylesheet" href="./ot.css">
 </head>
 
 <body>
 
 <header>
     <div class="header-content">
-        <img src="./mta-logo.png" alt="MTA Logo">
-        <h1>MTA WORK EQUIPMENT<br>OVERTIME CALL LIST</h1>
+        <img src="./Local-100-logo.png" alt="Transport Workers Union Local 100" width="1254" height="1254">
+        <h1>Local 100 Work Equipment Overtime Call System (OTCS)</h1>
     </div>
-</header>
-
-<nav>
+<nav aria-label="Main">
     <button class="active"
-        onclick="showPage('callList', this)">
-        OT Call List
-    </button>
+        onclick="showPage('callList', this)"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/></svg><span>Home</span></button>
 
-    <button onclick="showPage('history', this)">
-        OT History
-    </button>
+    <button onclick="showPage('history', this)"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M7 14h1m4 0h1m4 0h.1M7 17h1m4 0h1"/></svg><span>OT History</span></button>
 
-    <button onclick="showPage('admin', this)">
-        Administration
-    </button>
+    <button onclick="showPage('holiday', this)"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C3 9 5 1 9 4q2 1 3 5 1-4 3-5c4-3 6 5-3 5"/></svg><span>Holiday OT</span></button>
+    <button onclick="showPage('assignment', this)"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16q2 0 2 2v10H2V9q0-2 2-2M8 7V4h8v3M2 12q10 4 20 0M12 12v4"/></svg><span>OT Job Assignment</span></button>
+
+    <button onclick="showPage('admin', this)"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg><span>Admin</span></button>
 </nav>
+</header>
 
 <main class="container">
 
     <section id="callList" class="page active">
 
+        <div class="call-heading">
         <h2 id="pageHeading" class="page-heading">
-            OVERTIME CALL LIST
+            Overtime Call List
         </h2>
 
-        <div class="date-display" id="currentDate"></div>
+        <div class="date-display"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M7 14h1m4 0h1m4 0h.1M7 17h1m4 0h1"/></svg><span id="currentDate"></span></div>
 
-        <div class="call-controls">
-
-            <button id="callButton"
-                class="main-button call-button" disabled>
-                CALL
-            </button>
-
-            <button id="cancelButton"
-                class="main-button cancel-button" disabled>
-                CANCEL
-            </button>
-
-            <button id="completeButton"
-                class="main-button complete-button" disabled>
-                COMPLETE CALL
-            </button>
-
+        <div class="status-message" id="callStatus" role="status">
+            Checking call status…
         </div>
 
-        <div class="status-message" id="callStatus">
-            Status: No active call
         </div>
+        <button type="button" id="otRetry" hidden>Retry Call Status</button>
 
         <div class="preview-notice">
-            DEVELOPMENT PREVIEW — Sample employee data only.
+            Loading employee data…
         </div>
 
         <!-- CAR INSPECTORS -->
 
         <div class="department">
 
-            <div class="section-title">
-                CAR INSPECTORS
-            </div>
+            <div class="section-title"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 20v-2a6 5 0 0 1 12 0v2zM5 6a2 2 0 1 0 0 4M19 6a2 2 0 1 1 0 4M5 13q-4 0-4 5h2m16-5q4 0 4 5h-2"/></svg>Car Inspectors (CI)</div>
 
             <table>
                 <thead>
@@ -1190,9 +1170,7 @@ footer {
 
         <div class="department">
 
-            <div class="section-title">
-                PAINTERS
-            </div>
+            <div class="section-title"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h15v6H3zM18 6h3v6h-9v4M10 16h4v6h-4z"/></svg>Painters</div>
 
             <table>
                 <thead>
@@ -1214,12 +1192,12 @@ footer {
 
         <div class="department">
 
-            <div class="section-title">CTA</div>
+            <div class="section-title"><svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10h16M6 9a6 6 0 0 1 4-6m4 0a6 6 0 0 1 4 6M10 7V2h4v5M7 10v1a5 5 0 0 0 10 0v-1M3 22v-1q0-4 6-4l3 3 3-3q6 0 6 4v1Z"/></svg>CTA</div>
 
             <table>
                 <thead>
                     <tr>
-                        <th style="width:70%">Name</th>
+                        <th class="cta-name">Name</th>
                         <th class="action-column">Action</th>
                         <th class="tc-column">T/C</th>
                     </tr>
@@ -1230,11 +1208,31 @@ footer {
 
         </div>
 
+        <div class="call-controls">
+
+
+            <button id="callButton"
+                class="main-button call-button" disabled>
+                <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2C9 19 5 15 3 8q-1-5 2-5z"/></svg>Call
+            </button>
+
+            <button id="cancelButton"
+                class="main-button cancel-button" disabled>
+                <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></svg>Cancel
+            </button>
+
+            <button id="completeButton"
+                class="main-button complete-button" disabled>
+                <svg class="symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12l6 6L21 5"/></svg>Complete Call
+            </button>
+
+        </div>
+
         <!-- ACTION LEGEND -->
 
         <div class="footnote">
 
-            <strong>FOOTNOTES</strong>
+            <strong>Action Codes</strong>
 
             <div class="legend">
 
@@ -1285,12 +1283,41 @@ footer {
 
     <section id="history" class="page">
 
-        <h2 class="page-heading">OVERTIME HOURS LIST</h2>
+        <h2 class="page-heading">OT History</h2>
+        <div id="otHistory" role="region" aria-label="Recent overtime dates" tabindex="0"></div>
+    </section>
 
-        <div class="placeholder">
-            The OT History page is under development.
+    <section id="holiday" class="page board-page">
+        <h2 class="page-heading">Holiday OT</h2>
+<button id="holidayManage">✎ Edit Holiday OT</button>
+        <h3>Holiday Overtime List</h3>
+        <p id="holidayState" role="status"></p>
+        <form id="holidayStart" hidden>
+            <label>Designated Holiday <select id="holidaySlot" required></select></label>
+            <label>Work Date (use the observed date when applicable) <input id="holidayDate" type="date" required></label>
+            <button>＋ Start New List</button>
+        </form>
+        <div id="holidayList"></div>
+        <div id="holidayActions" hidden>
+            <button id="holidaySave">✓ Publish Pending</button>
+            <button id="holidayCommit">✓ Finalize List</button>
+            <button id="holidayEdit">✎ Edit Holiday OT</button>
         </div>
+        <p id="holidayNotice" role="alert"></p>
 
+    </section>
+    <section id="assignment" class="page board-page">
+        <h2 class="page-heading">OT Job Assignment</h2>
+<p id="assignmentDate"></p><button id="assignmentManage">✎ Manage Assignment</button><span id="published" hidden>Published</span>
+        <p id="assignmentMessage" aria-live="polite"></p>
+        <p id="assignmentTime"></p>
+        <form id="assignmentForm" hidden>
+            <label>Message <textarea id="assignmentText" maxlength="4000" rows="6" required></textarea></label>
+            <p>Public until midnight New York time.</p>
+            <button>✓ Publish Message</button>
+            <button id="assignmentClear" type="button" class="secondary">✕ Clear Message</button>
+        </form>
+        <p id="assignmentNotice" role="alert"></p>
     </section>
 
     <!-- ADMINISTRATION PAGE -->
@@ -1298,7 +1325,7 @@ footer {
     
 <section id="admin" class="page">
 
-    <h2 class="page-heading">ADMINISTRATION</h2>
+    <h2 class="page-heading">Administration</h2>
 
    <div class="admin-login-container" id="adminLoginContainer">
 
@@ -1317,22 +1344,20 @@ footer {
 
             <h2>Administrator Login</h2>
 
-            <p class="admin-login-description">
-                Enter your administrator PIN to continue.
-            </p>
+
 
             <form id="adminLoginForm">
 
-                <label for="adminPin">Administrator PIN</label>
+
 
                 <input
                     type="password"
-                    id="adminPin"
+                    id="adminPin" aria-label="Administrator PIN" aria-describedby="adminLoginMessage"
                     inputmode="numeric"
-                    pattern="[0-9]{4}"
+                    pattern="[0-9]{4,72}"
                     minlength="4"
-                    maxlength="4"
-                    placeholder="Enter 4-digit PIN"
+                    maxlength="72"
+                    placeholder="Enter PIN"
                     autocomplete="off"
                     required
                 >
@@ -1552,7 +1577,7 @@ footer {
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
         </svg>
 
-        Logout
+        Log Out
 
     </button>
 
@@ -1564,7 +1589,7 @@ footer {
      hidden>
 
     <h2 class="manage-employees-heading">
-        MANAGE EMPLOYEES
+        Manage Employees
     </h2>
 
     <div class="manage-employees-toolbar">
@@ -1580,7 +1605,7 @@ footer {
                 id="addEmployeeButton"
                 class="add-employee-button"
                 disabled>
-            + ADD EMPLOYEE
+            + Add Employee
         </button>
 
     </div>
@@ -1593,7 +1618,7 @@ footer {
 
     <div class="manage-department">
 
-        <h3>CAR INSPECTORS</h3>
+        <h3>Car Inspectors</h3>
 
         <table class="manage-employees-table">
             <thead>
@@ -1615,7 +1640,7 @@ footer {
 
     <div class="manage-department">
 
-        <h3>PAINTERS</h3>
+        <h3>Painters</h3>
 
         <table class="manage-employees-table">
             <thead>
@@ -1663,7 +1688,7 @@ footer {
      hidden>
 
     <h2 class="employee-form-heading">
-        ADD EMPLOYEE
+        Add Employee
     </h2>
 
     <form id="addEmployeeForm"
@@ -1677,6 +1702,7 @@ footer {
 
             <input type="text"
                    id="addEmployeeName"
+                   maxlength="120"
                    placeholder="Enter employee name"
                    required>
 
@@ -1754,14 +1780,14 @@ footer {
                     id="submitAddEmployeeButton"
                     class="add-employee-button"
                     disabled>
-                ADD EMPLOYEE
+                Add Employee
             </button>
 
             <button type="button"
                     id="cancelAddEmployeeButton"
                     class="employee-form-cancel-button"
                     disabled>
-                CANCEL
+                Cancel
             </button>
 
         </div>
@@ -1775,7 +1801,7 @@ footer {
      class="employee-form-page" hidden>
 
     <h2 class="employee-form-heading">
-        EDIT EMPLOYEE
+        Edit Employee
     </h2>
 
     <form id="editEmployeeForm"
@@ -1787,7 +1813,7 @@ footer {
             </label>
             <input type="text"
                    id="editEmployeeName"
-                   maxlength="150"
+                   maxlength="120"
                    required>
         </div>
 
@@ -1845,14 +1871,14 @@ footer {
                     id="submitEditEmployeeButton"
                     class="save-employee-button"
                     disabled>
-                SAVE CHANGES
+                Save Changes
             </button>
 
             <button type="button"
                     id="cancelEditEmployeeButton"
                     class="employee-form-cancel-button"
                     disabled>
-                CANCEL
+                Cancel
             </button>
 
         </div>
@@ -1870,7 +1896,7 @@ footer {
      hidden>
 
     <h2 class="employee-form-heading">
-        CHANGE ADMIN PIN
+        Change Admin PIN
     </h2>
 
     <form id="changeAdminPinForm"
@@ -1885,9 +1911,9 @@ footer {
             <input type="password"
                    id="changeAdminCurrentPin"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,72}"
                    minlength="4"
-                   maxlength="4"
+                   maxlength="72"
                    placeholder="Enter current PIN"
                    autocomplete="off"
                    required>
@@ -1903,10 +1929,10 @@ footer {
             <input type="password"
                    id="changeAdminNewPin"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,72}"
                    minlength="4"
-                   maxlength="4"
-                   placeholder="Enter new 4-digit PIN"
+                   maxlength="72"
+                   placeholder="Enter new PIN (minimum 4 digits)"
                    autocomplete="new-password"
                    required>
 
@@ -1921,9 +1947,9 @@ footer {
             <input type="password"
                    id="changeAdminConfirmPin"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,72}"
                    minlength="4"
-                   maxlength="4"
+                   maxlength="72"
                    placeholder="Confirm new PIN"
                    autocomplete="new-password"
                    required>
@@ -1946,14 +1972,14 @@ footer {
                     id="submitChangeAdminPinButton"
                     class="manage-remove-button"
                     disabled>
-                CHANGE PIN
+                Change PIN
             </button>
 
             <button type="button"
                     id="cancelChangeAdminPinButton"
                     class="employee-form-cancel-button"
                     disabled>
-                CANCEL
+                Cancel
             </button>
 
         </div>
@@ -1967,7 +1993,7 @@ footer {
      hidden>
 
     <h2 class="employee-form-heading">
-        NEW JOB PICK
+        New Job Pick
     </h2>
 
     <form id="newJobPickForm"
@@ -2014,10 +2040,10 @@ footer {
             <input type="password"
                    id="newJobPickPin"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,72}"
                    minlength="4"
-                   maxlength="4"
-                   placeholder="Enter 4-digit PIN"
+                   maxlength="72"
+                   placeholder="Enter PIN"
                    autocomplete="off"
                    required>
 
@@ -2033,14 +2059,14 @@ footer {
                     id="submitNewJobPickButton"
                     class="manage-remove-button"
                     disabled>
-                RESET OT HOURS
+                Reset OT Hours
             </button>
 
             <button type="button"
                     id="cancelNewJobPickButton"
                     class="employee-form-cancel-button"
                     disabled>
-                CANCEL
+                Cancel
             </button>
 
         </div>
@@ -2117,14 +2143,14 @@ footer {
             id="submitAdjustOtHoursButton"
             class="save-employee-button"
             disabled>
-        ADJUST HOURS
+        Adjust Hours
     </button>
 
     <button type="button"
             id="cancelAdjustOtHoursButton"
             class="employee-form-cancel-button"
             disabled>
-        CANCEL
+        Cancel
     </button>
 
 </div>
@@ -2190,9 +2216,13 @@ footer {
 </main>
 
 <footer>
-    MTA Work Equipment — Overtime Call List
+    Local 100 Work Equipment Overtime Call System (OTCS)
 </footer>
 
+<dialog id="decision" aria-labelledby="operation">
+<h2 id="operation"></h2><p></p><form method="dialog">
+<button value="cancel" autofocus>✕ Cancel</button><button value="yes"></button></form></dialog>
+<dialog id="signIn" aria-label="Steward Sign In"></dialog>
 <script src="./supabase-config.js"></script>
 <script src="./employee-data.js"></script>
 <script src="./admin-auth.js"></script>
@@ -2202,6 +2232,46 @@ footer {
 <script src="./admin-change-pin.js"></script>
 <script src="./ot-call.js"></script>
 <script>
+function ask(title, message, label="✓ Confirm", destructive=false) {
+    const box = document.getElementById("decision");
+    if (box.open) return Promise.resolve(false);
+    box.querySelector("h2").textContent = title;
+    box.querySelector("p").textContent = message;
+    box.querySelector("button:last-child").textContent = "✓ Confirm";
+    box.classList.toggle("danger", destructive);
+    box.returnValue = "";
+    box.showModal();
+    return new Promise(resolve => {
+        box.onclose = () => resolve(box.returnValue === "yes");
+    });
+}
+function departmentHeading(index) {
+    return document.querySelectorAll("#callList .section-title")[index].cloneNode(true);
+}
+document.querySelectorAll(".manage-employees-page h3").forEach((h,i)=>{
+    h.replaceChildren(departmentHeading(i));
+});
+const signInBox = document.getElementById("signIn");
+function stewardLogin(afterLogin) {
+    if (signInBox.open) return;
+    if (getAdminToken()) return;
+    showAdminLogin();
+    const anchor = document.createComment("Login");
+    adminLoginContainer.before(anchor);
+    signInBox.append(adminLoginContainer);
+    signInBox.returnValue = "";
+    signInBox.onclose = () => {
+        anchor.replaceWith(adminLoginContainer);
+        adminPinInput.value = "";
+        adminLoginMessage.textContent = "";
+        if (signInBox.returnValue === "verified") {
+            if (typeof afterLogin === "function") afterLogin();
+            else window.dispatchEvent(new Event("ot-refresh"));
+        }
+    };
+    signInBox.showModal();
+}
+
  // CHANGE ADMIN PIN ELEMENTS
 
 const changeAdminPinButton =
@@ -2250,6 +2320,7 @@ function updateDate() {
         timeZone: "America/New_York"
     }).format(new Date());
 
+    document.getElementById("assignmentDate").textContent = formatted;
     document.getElementById("currentDate").textContent =
         formatted;
 }
@@ -2299,6 +2370,7 @@ function showPage(pageId, button) {
     });
 
     button.classList.add("active");
+    if (pageId !== "admin") window.dispatchEvent(new Event("ot-refresh"));
 }
 
 
@@ -2345,6 +2417,7 @@ function buildDepartmentTable(list, tableId) {
     sorted.forEach((employee, index) => {
 
         const row = document.createElement("tr");
+        row.dataset.otEmployee = employee.id;
 
         row.appendChild(createCell(index + 1));
 
@@ -2388,6 +2461,7 @@ function buildCTATable() {
     employees.cta.forEach(employee => {
 
         const row = document.createElement("tr");
+        row.dataset.otEmployee = employee.id;
 
         row.appendChild(
             createCell(employee.name, "employee-name")
@@ -2428,6 +2502,7 @@ async function initializeEmployeeDisplay() {
         buildDepartmentTable(employees.ci, "ciTable");
         buildDepartmentTable(employees.painters, "painterTable");
         buildCTATable();
+        window.dispatchEvent(new Event("ot-roster"));
 
         const totalEmployees =
             employees.ci.length +
@@ -2436,10 +2511,10 @@ async function initializeEmployeeDisplay() {
 
         if (totalEmployees === 0) {
             notice.textContent =
-                "DEVELOPMENT PREVIEW — No active employees in database.";
+                "No active employees in database.";
         } else {
             notice.textContent =
-                "DEVELOPMENT PREVIEW — Live employee data loaded.";
+                "";
         }
 
     } catch (error) {
@@ -2505,6 +2580,7 @@ adminLoginButton.disabled = false;
 adminLoginCancel.disabled = false;
 
 
+adminPinInput.addEventListener("input", () => { adminLoginMessage.textContent = ""; });
 adminLoginForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
@@ -2530,15 +2606,16 @@ try {
     }
 
     showAdminDashboard();
+    if (signInBox.open) signInBox.close("verified");
+    else window.dispatchEvent(new Event("ot-refresh"));
 
-    
 } catch (error) {
     clearAdminSession();
     showAdminLogin();
     adminLoginMessage.style.color = "#c62828";
 
 
-        adminLoginMessage.textContent = error.message;
+        adminLoginMessage.textContent = /^invalid pin[.]?$/i.test(error.message) ? "Invalid PIN" : error.message;
 
     } finally {
 
@@ -2557,6 +2634,7 @@ try {
 
 
 adminLoginCancel.addEventListener("click", () => {
+    if (signInBox.open) return signInBox.close();
 
     clearAdminSession();
 
@@ -2615,6 +2693,7 @@ function renderManageEmployeesTable(
             prepCell.textContent =
                 employee.prep ? "Yes" : "No";
 
+            prepCell.className = employee.prep ? "yes" : "no";
             row.appendChild(prepCell);
         }
 
@@ -2623,7 +2702,7 @@ function renderManageEmployeesTable(
         const editButton = document.createElement("button");
 
         editButton.type = "button";
-        editButton.textContent = "Edit";
+        editButton.textContent = "✎ Edit";
         editButton.className = "manage-edit-button";
         editButton.dataset.employeeId = String(employee.id);
         editButton.disabled = false;
@@ -2641,7 +2720,7 @@ function renderManageEmployeesTable(
         const removeButton = document.createElement("button");
 
         removeButton.type = "button";
-        removeButton.textContent = "Remove";
+        removeButton.textContent = "🗑 Remove";
         removeButton.className = "manage-remove-button";
         removeButton.dataset.employeeId = String(employee.id);
         removeButton.disabled = false;
@@ -2674,7 +2753,7 @@ async function loadManageEmployees() {
         "manageEmployeesMessage"
     );
 
-    message.style.color = "#002653";
+    message.style.color = "#005437";
     message.textContent = "Loading employees...";
 
     document.getElementById("manageCITable").replaceChildren();
@@ -2932,7 +3011,7 @@ function validateAddEmployeeForm() {
     const department = addEmployeeDepartment.value;
 
     if (employeeName.length === 0 ||
-        employeeName.length > 150) {
+        employeeName.length > 120) {
 
         throw new Error("Please enter a valid employee name.");
     }
@@ -2997,7 +3076,7 @@ addEmployeeForm.addEventListener("submit", async (event) => {
     submitAddEmployeeButton.disabled = true;
     cancelAddEmployeeButton.disabled = true;
 
-    submitAddEmployeeButton.textContent = "ADDING...";
+    submitAddEmployeeButton.textContent = "Adding...";
 
     let employeeCreated = false;
 
@@ -3056,10 +3135,10 @@ addEmployeeForm.addEventListener("submit", async (event) => {
 
         addEmployeeSubmitting = false;
 
-        submitAddEmployeeButton.disabled = false;
+        updateAddButton();
         cancelAddEmployeeButton.disabled = false;
 
-        submitAddEmployeeButton.textContent = "ADD EMPLOYEE";
+        submitAddEmployeeButton.textContent = "Add Employee";
 
     }
 
@@ -3067,8 +3146,16 @@ addEmployeeForm.addEventListener("submit", async (event) => {
 
 /* END ADD EMPLOYEE FORM SUBMISSION */
 /* ENABLE ADD EMPLOYEE SUBMISSION */
+function updateAddButton() {
+    try {
+        validateAddEmployeeForm();
+        submitAddEmployeeButton.disabled = addEmployeeSubmitting;
+    } catch { submitAddEmployeeButton.disabled = true; }
+}
+addEmployeeForm.addEventListener("input", updateAddButton);
+addEmployeeForm.addEventListener("reset", () => queueMicrotask(updateAddButton));
 
-submitAddEmployeeButton.disabled = false;
+updateAddButton();
 
 /* END ENABLE ADD EMPLOYEE SUBMISSION */
 
@@ -3259,7 +3346,7 @@ function validateEditEmployeeForm() {
 
     if (
         employeeName.length === 0 ||
-        employeeName.length > 150
+        employeeName.length > 120
     ) {
         throw new Error(
             "Please enter a valid employee name."
@@ -3329,7 +3416,7 @@ editEmployeeForm.addEventListener(
         submitEditEmployeeButton.disabled = true;
         cancelEditEmployeeButton.disabled = true;
 
-        submitEditEmployeeButton.textContent = "SAVING...";
+        submitEditEmployeeButton.textContent = "Saving...";
 
         let employeeUpdated = false;
 
@@ -3386,7 +3473,7 @@ editEmployeeForm.addEventListener(
             cancelEditEmployeeButton.disabled = false;
 
             submitEditEmployeeButton.textContent =
-                "SAVE CHANGES";
+                "Save Changes";
         }
     }
 );
@@ -3404,10 +3491,7 @@ let employeeRemovalInProgress = false;
 async function handleRemoveEmployee(employee) {
   if (employeeRemovalInProgress) return;
 
-  const confirmed = confirm(
-    "Are you sure you want to remove " +
-    employee.name + "?"
-  );
+  const confirmed = await ask("Remove Employee", employee.name + " will be removed from the active employee list.", "🗑 Remove", true);
 
   if (!confirmed) return;
 
@@ -3900,8 +3984,7 @@ adjustOtHoursForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const confirmed = confirm(
-        "Confirm OT Hours Adjustment\n\n" +
+    const confirmed = await ask("Confirm OT Hours Adjustment",
         "Employee: " + employeeName + "\n" +
         "Current OT Hours: " + currentHours + "\n" +
         "Adjustment: " +
@@ -3924,7 +4007,7 @@ adjustOtHoursForm.addEventListener("submit", async (event) => {
     adjustOtEmployee.disabled = true;
     adjustOtAmount.disabled = true;
 
-    submitAdjustOtHoursButton.textContent = "ADJUSTING...";
+    submitAdjustOtHoursButton.textContent = "Adjusting...";
 
     adjustOtHoursMessage.textContent = "";
 
@@ -4013,7 +4096,7 @@ adjustOtHoursForm.addEventListener("submit", async (event) => {
 
         submitAdjustOtHoursButton.disabled = true;
 
-        submitAdjustOtHoursButton.textContent = "ADJUST HOURS";
+        submitAdjustOtHoursButton.textContent = "Adjust Hours";
 
     }
 
@@ -4240,9 +4323,9 @@ function isChangeAdminPinFormValid() {
     const confirmPin = changeAdminConfirmPin.value;
 
     return (
-        /^\d{4}$/.test(currentPin) &&
-        /^\d{4}$/.test(newPin) &&
-        /^\d{4}$/.test(confirmPin) &&
+        /^\d{4,72}$/.test(currentPin) &&
+        /^\d{4,72}$/.test(newPin) &&
+        /^\d{4,72}$/.test(confirmPin) &&
         newPin !== currentPin &&
         newPin === confirmPin
     );
@@ -4296,9 +4379,9 @@ changeAdminPinForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const confirmed = confirm(
+    const confirmed = await ask("Change Admin PIN",
         "Are you sure you want to change the administrator PIN? " +
-        "All administrator sessions will be signed out."
+        "All administrator sessions will be signed out.", "🔒 Change PIN", true
     );
 
     if (!confirmed) {
@@ -4392,7 +4475,7 @@ function isNewJobPickFormValid() {
         ["CI", "Painter"].includes(
             newJobPickDepartment.value
         ) &&
-        /^[0-9]{4}$/.test(newJobPickPin.value)
+        /^[0-9]{4,72}$/.test(newJobPickPin.value)
     );
 
 }
@@ -4411,7 +4494,7 @@ function confirmNewJobPick(department) {
         return false;
     }
 
-    return confirm(
+    return ask("Confirm New Job Pick",
         "Are you sure you want to start a New Job Pick for " +
         departmentNames[department] + "?\n\n" +
 
@@ -4424,7 +4507,7 @@ function confirmNewJobPick(department) {
         "Other departments and previous OT History " +
         "records will not be affected.\n\n" +
 
-        "This operation cannot be undone."
+        "This operation cannot be undone.", "⚠ Confirm Reset", true
     );
 
 }
@@ -4449,14 +4532,14 @@ newJobPickForm.addEventListener("submit", async (event) => {
         newJobPickMessage.style.color = "#c62828";
 
         newJobPickMessage.textContent =
-            "Please select a department and enter a four-digit PIN.";
+            "Please select a department and enter a PIN of at least four digits.";
 
         return;
     }
 
     const department = newJobPickDepartment.value;
 
-   if (!confirmNewJobPick(department)) {
+   if (!await confirmNewJobPick(department)) {
     newJobPickPin.value = "";
     updateNewJobPickButton();
     return;
@@ -4473,7 +4556,7 @@ newJobPickForm.addEventListener("submit", async (event) => {
     newJobPickDepartment.disabled = true;
     newJobPickPin.disabled = true;
 
-    submitNewJobPickButton.textContent = "RESETTING...";
+    submitNewJobPickButton.textContent = "Resetting...";
 
     let resetCompleted = false;
 
@@ -4548,7 +4631,7 @@ newJobPickForm.addEventListener("submit", async (event) => {
         submitNewJobPickButton.disabled = true;
 
         submitNewJobPickButton.textContent =
-            "RESET OT HOURS";
+            "Reset OT Hours";
 
     }
 
@@ -4608,5 +4691,8 @@ adminLogoutButton.addEventListener("click", async () => {
 
 </script>
 
+<script src="./choices.js"></script>
+<script src="./ot-ui.js"></script>
+<script src="./boards.js"></script>
 </body>
 </html>

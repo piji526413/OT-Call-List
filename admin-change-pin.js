@@ -12,11 +12,11 @@ async function changeAdminPin(currentPin, newPin, confirmPin) {
     }
 
     if (
-        !/^[0-9]{4}$/.test(currentPin) ||
-        !/^[0-9]{4}$/.test(newPin) ||
-        !/^[0-9]{4}$/.test(confirmPin)
+        !/^[0-9]{4,72}$/.test(currentPin) ||
+        !/^[0-9]{4,72}$/.test(newPin) ||
+        !/^[0-9]{4,72}$/.test(confirmPin)
     ) {
-        throw new Error("PIN must contain exactly 4 digits.");
+        throw new Error("PIN must contain 4 to 72 digits.");
     }
 
     if (newPin !== confirmPin) {
